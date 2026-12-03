@@ -65,7 +65,13 @@ input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:va
 .btn.x{background:none;color:var(--mute);min-height:36px;padding:0 10px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .hint{font-size:12px;color:var(--mute)}
-.pt td:first-child{font-weight:700;white-space:nowrap}.pt td:nth-child(4){white-space:nowrap}
+.pt td:first-child{font-weight:700;white-space:nowrap}
+table.pt,table.hist{table-layout:fixed;min-width:100%}
+table.pt th,table.hist th{text-align:center;vertical-align:bottom;padding:8px 10px}
+table.pt td,table.hist td{text-align:left;padding:7px 10px;white-space:normal}
+table.hist col.act{width:52px}table.hist td:last-child{text-align:center}
+.scroll{position:relative}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){table.pt th,table.hist th,table.pt td,table.hist td{padding:6px 4px}table.hist col.act{width:36px}table.hist{min-width:520px}}
 .seg.alt{background:var(--card)}.seg.alt button{color:var(--ink);padding:0 12px}.seg.alt button[aria-pressed=true]{background:var(--blue);color:#fff}
 label.inl{display:flex;align-items:center;gap:8px}label.inl input{width:84px}
 .pr{color:var(--pr);font-weight:600}
@@ -126,12 +132,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pctT">Working Percentages</h2>
       <div class="row"><div class="seg alt" role="group" aria-label="Percentages Of"><button data-b="now">Current 100%</button><button data-b="next">Next 100%</button></div>
       <label class="inl"><span id="barL">Bar (lb)</span><input type="number" id="bar" min="0" step="any" inputmode="decimal"></label></div></div>
-    <div class="scroll"><table class="pt"><thead><tr><th>%</th><th class="r" id="thT">Total lb</th><th class="r" id="thS">Side lb</th><th>Plates per Side</th></tr></thead><tbody id="pct"></tbody></table></div>
+    <div class="scroll"><table class="pt"><thead><tr><th>%</th><th id="thT">Total (lb)</th><th id="thS">Side (lb)</th><th>Plates per Side</th></tr></thead><tbody id="pct"></tbody></table></div>
     <p class="hint" id="pctH"></p>
   </div>
-  <div>
+  <div style="grid-column:1/-1">
     <h2>Sets Logged</h2>
-    <div class="scroll"><table class="hist"><thead><tr><th>Date</th><th class="r">Weight</th><th class="r">Reps</th><th class="r">Est. 100%</th><th class="r">% of 100%</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+    <div class="scroll"><table class="hist"><colgroup><col><col><col><col><col><col class="act"></colgroup><thead><tr><th>Date</th><th id="thW">Weight (lb)</th><th>Reps</th><th id="thE">Est. 100% (lb)</th><th>% of 100%</th><th><span class="vh">Delete</span></th></tr></thead><tbody id="hist"></tbody></table></div>
   </div>
 </div></section>
 
@@ -205,7 +211,7 @@ function render(){
   document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));
   document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===(S.base||'now')));
   if(document.activeElement!==$('bar'))$('bar').value=n1(toU(S.bar??35));
-  $('barL').textContent=`Bar (${u})`;$('thT').textContent=`Total ${u}`;$('thS').textContent=`Side ${u}`;
+  $('barL').textContent=`Bar (${u})`;$('thT').textContent=`Total (${u})`;$('thS').textContent=`Side (${u})`;$('thW').textContent=`Weight (${u})`;$('thE').textContent=`Est. 100% (${u})`;
   $('pctH').textContent=`Totals rounded to what you can load with ${PL[u].join(', ')} ${u} plates on a ${n1(toU(S.bar??35))} ${u} bar.`;
   $('tabs').innerHTML=S.lifts.map(l=>`<button class="tab" role="tab" data-id="${esc(l.id)}" aria-selected="${l.id===S.sel}">${esc(l.name)}</button>`).join('')+`<button class="tab plus" id="plus" aria-label="Add a Lift" aria-expanded="${!$('addPanel').hidden}" aria-controls="addPanel">+</button>`;
   $('sampleNote').hidden=!S.lifts.some(l=>l.sample);
@@ -231,7 +237,7 @@ function render(){
       return `<tr><td><span class="sw" style="background:${zone(p/100)}"></span>${p}%</td><td class="r">${n1(t)}</td><td class="r">${n1(sd)}</td><td>${plates(sd)}</td></tr>`}).join('');
   }
   const prIds=new Set(A.prs.map(p=>p.e.id));
-  $('hist').innerHTML=[...A.es].reverse().map(e=>{const m=A.maxAt(e.d),p=m?e.w/m:0;return`<tr><td>${esc(fmt(pd(e.d)))}${prIds.has(e.id)?' <span class="pr">New 100%</span>':''}</td><td class="r">${n1(e.w)} ${u}</td><td class="r">${esc(e.r)}</td><td class="r">${n1(e1(e.w,e.r))}</td><td class="r"><span class="sw" style="background:${zone(p)}"></span>${Math.round(p*100)}%</td><td class="r"><button class="btn x" data-del="${esc(e.id)}" aria-label="Delete Set">✕</button></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No sets yet.</td></tr>';
+  $('hist').innerHTML=[...A.es].reverse().map(e=>{const m=A.maxAt(e.d),p=m?e.w/m:0;return`<tr><td>${esc(fmt(pd(e.d)))}${prIds.has(e.id)?' <span class="pr">New 100%</span>':''}</td><td class="r">${n1(e.w)}</td><td class="r">${esc(e.r)}</td><td class="r">${n1(e1(e.w,e.r))}</td><td class="r"><span class="sw" style="background:${zone(p)}"></span>${Math.round(p*100)}%</td><td class="r"><button class="btn x" data-del="${esc(e.id)}" aria-label="Delete Set">✕</button></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No sets yet.</td></tr>';
   $('json').value=JSON.stringify({unit:S.unit,wu:'lb',bar:S.bar,lifts:S.lifts},null,1);
   $('store').textContent=docRef?'Saved to your account: it follows you to any device where you open this page.':'Saved in this browser only.';
   draw();
