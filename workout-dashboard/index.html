@@ -64,7 +64,7 @@ input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:va
 .btn.x{background:none;color:var(--mute);min-height:36px;padding:0 10px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .hint{font-size:12px;color:var(--mute)}
-.pt td:first-child{font-weight:700;white-space:nowrap}.pt .kg1{border-left:4px solid var(--ink);padding-left:14px}.pt td:nth-child(4){white-space:nowrap}
+.pt td:first-child{font-weight:700;white-space:nowrap}.pt td:nth-child(4){white-space:nowrap}
 .seg.alt{background:var(--card)}.seg.alt button{color:var(--ink);padding:0 12px}.seg.alt button[aria-pressed=true]{background:var(--blue);color:#fff}
 label.inl{display:flex;align-items:center;gap:8px}label.inl input{width:84px}
 .pr{color:var(--pr);font-weight:600}
@@ -124,9 +124,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div style="grid-column:1/-1">
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pctT">Working percentages</h2>
       <div class="row"><div class="seg alt" role="group" aria-label="Percentages of"><button data-b="now">Current 100%</button><button data-b="next">Next 100%</button></div>
-      <label class="inl">Bar (lb)<input type="number" id="bar" min="0" step="any" inputmode="decimal"></label></div></div>
-    <div class="scroll"><table class="pt"><thead><tr><th>%</th><th class="r">Total lb</th><th class="r">Side lb</th><th>Plates per side</th><th class="r kg1">Total kg</th><th class="r">Side kg</th></tr></thead><tbody id="pct"></tbody></table></div>
-    <p class="hint">Totals rounded to the nearest 5 lb (never below the bar). Plates per side assume 45, 35, 25, 15, 10, 5 and 2.5 lb plates; kg columns are the same weights converted.</p>
+      <label class="inl"><span id="barL">Bar (lb)</span><input type="number" id="bar" min="0" step="any" inputmode="decimal"></label></div></div>
+    <div class="scroll"><table class="pt"><thead><tr><th>%</th><th class="r" id="thT">Total lb</th><th class="r" id="thS">Side lb</th><th>Plates per side</th></tr></thead><tbody id="pct"></tbody></table></div>
+    <p class="hint" id="pctH"></p>
   </div>
   <div>
     <h2>Sets logged</h2>
@@ -163,12 +163,15 @@ function defaults(){
 }
 
 let S={unit:'lb',bar:35,lifts:defaults(),sel:null,base:'now'};
-try{const l=JSON.parse(localStorage.getItem('strengthlog'));if(l&&Array.isArray(l.lifts)&&!l.lifts.some(x=>x.sample))S={...S,...l}}catch{}
+const LB=2.20462;
+const legacy=(ls,v)=>{if(v.unit==='kg'&&!v.wu)for(const l of ls)for(const e of l.entries)e.w=Math.round(e.w*LB*1000)/1000;return ls};
+try{const l=JSON.parse(localStorage.getItem('strengthlog'));if(l&&Array.isArray(l.lifts)&&!l.lifts.some(x=>x.sample))S={...S,...l,lifts:legacy(l.lifts,l)}}catch{}
 if(!S.sel||!S.lifts.find(l=>l.id===S.sel))S.sel=S.lifts[0]?.id||null;
 let db=null,docRef=null,saveT=null,writing=false,lastDel=null;
 
-const LB=2.20462;
-const plates=sd=>{if(sd<=0)return'empty bar';const out=[];let r=sd;for(const p of[45,35,25,15,10,5,2.5])while(r>=p-1e-9){out.push(p);r-=p}return out.join('+')+(r>0.01?` (+${n1(r)})`:'')};
+const PL={lb:[45,35,25,15,10,5,2.5],kg:[25,20,15,10,5,2.5,1.25]};
+const toU=v=>S.unit==='kg'?v/LB:v, fromU=v=>S.unit==='kg'?v*LB:v;
+const plates=sd=>{if(sd<=0.01)return'empty bar';const out=[];let r=sd;for(const p of PL[S.unit])while(r>=p-1e-9){out.push(p);r-=p}return out.join('+')+(r>0.01?` (+${n1(r)})`:'')};
 const inc=()=>S.unit==='kg'?2.5:5;
 const rnd=v=>Math.round(v/inc())*inc();
 const e1=(w,r)=>r<=1?w:w*(1+r/30);
@@ -176,7 +179,7 @@ const n1=v=>(Math.round(v*10)/10).toLocaleString();
 const zone=p=>p>=.9?'var(--red)':p>=.8?'var(--blue)':p>=.7?'var(--yel)':'var(--grn)';
 
 function analyze(lift){
-  const es=[...(lift?.entries||[])].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  const es=(lift?.entries||[]).map(e=>({...e,w:toU(e.w)})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   const prs=[];let max=0;
   for(const e of es){const v=e1(e.w,e.r);if(v>max+1e-9){max=v;const last=prs[prs.length-1];if(last&&last.d===e.d){last.v=v;last.e=e}else prs.push({d:e.d,v,e})}}
   const maxAt=d=>{let m=0;for(const p of prs){if(p.d<=d)m=p.v;else break}return m};
@@ -197,7 +200,9 @@ function render(){
   const lift=S.lifts.find(l=>l.id===S.sel),A=analyze(lift),u=S.unit;
   document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));
   document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===(S.base||'now')));
-  if(document.activeElement!==$('bar'))$('bar').value=S.bar??35;
+  if(document.activeElement!==$('bar'))$('bar').value=n1(toU(S.bar??35));
+  $('barL').textContent=`Bar (${u})`;$('thT').textContent=`Total ${u}`;$('thS').textContent=`Side ${u}`;
+  $('pctH').textContent=`Totals rounded to what you can load with ${PL[u].join(', ')} ${u} plates on a ${n1(toU(S.bar??35))} ${u} bar.`;
   $('tabs').innerHTML=S.lifts.map(l=>`<button class="tab" role="tab" data-id="${esc(l.id)}" aria-selected="${l.id===S.sel}">${esc(l.name)}</button>`).join('')+`<button class="tab plus" id="plus" aria-label="Add a lift" aria-expanded="${!$('addPanel').hidden}" aria-controls="addPanel">+</button>`;
   $('sampleNote').hidden=!S.lifts.some(l=>l.sample);
   const name=lift?esc(lift.name):'Add a lift';
@@ -216,14 +221,14 @@ function render(){
       <div class="kpi"><div class="lab">Your pace</div><div class="big">+${n1(A.step)}<small>${u}</small></div>
         <div class="note">${A.n>1?`every ~${A.gap} days, from your last ${Math.min(A.n,6)} records${A.enough?'':'. Log more maxes to sharpen this.'}`:`every ~2 weeks: a starting guess until you log a second max.`}</div></div>`;
     const nextMax=nx.v;
-    const base=S.base==='next'?nextMax:A.cur,baseLb=u==='lb'?base:base*LB,bar=+S.bar||0;
-    $('pctT').textContent=`Working percentages · 100% = ${n1(baseLb)} lb`;
-    $('pct').innerHTML=[100,95,90,85,80,75,70,65,60,55,50].map(p=>{const t=Math.max(bar,Math.round(baseLb*p/100/5)*5),sd=Math.max(0,(t-bar)/2);
-      return `<tr><td><span class="sw" style="background:${zone(p/100)}"></span>${p}%</td><td class="r">${n1(t)}</td><td class="r">${n1(sd)}</td><td>${plates(sd)}</td><td class="r kg1">${(t/LB).toFixed(1)}</td><td class="r">${(sd/LB).toFixed(1)}</td></tr>`}).join('');
+    const base=S.base==='next'?nextMax:A.cur,bar=toU(+S.bar||0),ps=u==='kg'?1.25:2.5;
+    $('pctT').textContent=`Working percentages · 100% = ${n1(base)} ${u}`;
+    $('pct').innerHTML=[100,95,90,85,80,75,70,65,60,55,50].map(p=>{const sd=Math.max(0,Math.round((base*p/100-bar)/2/ps)*ps),t=bar+2*sd;
+      return `<tr><td><span class="sw" style="background:${zone(p/100)}"></span>${p}%</td><td class="r">${n1(t)}</td><td class="r">${n1(sd)}</td><td>${plates(sd)}</td></tr>`}).join('');
   }
   const prIds=new Set(A.prs.map(p=>p.e.id));
   $('hist').innerHTML=[...A.es].reverse().map(e=>{const m=A.maxAt(e.d),p=m?e.w/m:0;return`<tr><td>${esc(fmt(pd(e.d)))}${prIds.has(e.id)?' <span class="pr">new 100%</span>':''}</td><td class="r">${n1(e.w)} ${u}</td><td class="r">${esc(e.r)}</td><td class="r">${n1(e1(e.w,e.r))}</td><td class="r"><span class="sw" style="background:${zone(p)}"></span>${Math.round(p*100)}%</td><td class="r"><button class="btn x" data-del="${esc(e.id)}" aria-label="Delete set">✕</button></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No sets yet.</td></tr>';
-  $('json').value=JSON.stringify({unit:S.unit,bar:S.bar,lifts:S.lifts},null,1);
+  $('json').value=JSON.stringify({unit:S.unit,wu:'lb',bar:S.bar,lifts:S.lifts},null,1);
   $('store').textContent=docRef?'Saved to your account: it follows you to any device where you open this page.':'Saved in this browser only.';
   draw();
 }
@@ -267,9 +272,9 @@ function draw(){
 const ro=new ResizeObserver(draw);ro.observe($('fig'));
 
 function save(){
-  try{localStorage.setItem('strengthlog',JSON.stringify(S))}catch{}
+  try{localStorage.setItem('strengthlog',JSON.stringify({...S,wu:'lb'}))}catch{}
   if(!docRef)return;
-  clearTimeout(saveT);saveT=setTimeout(async()=>{if(writing){save();return}writing=true;try{await docRef.set({unit:S.unit,bar:S.bar,lifts:S.lifts,updated:Date.now()})}catch{flash('Could not save to your account — kept in this browser.')}writing=false},600);
+  clearTimeout(saveT);saveT=setTimeout(async()=>{if(writing){save();return}writing=true;try{await docRef.set({unit:S.unit,wu:'lb',bar:S.bar,lifts:S.lifts,updated:Date.now()})}catch{flash('Could not save to your account — kept in this browser.')}writing=false},600);
 }
 const norm=ls=>ls.map(l=>({id:String(l.id||uid()),name:String(l.name||'Lift'),...(l.sample?{sample:true}:{}),entries:(l.entries||[]).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.d)&&+e.w>0).map(e=>({id:String(e.id||uid()),d:e.d,w:+e.w,r:Math.max(1,parseInt(e.r,10)||1)}))}));
 function commit(){render();save()}
@@ -280,14 +285,13 @@ function openAdd(on){$('addPanel').hidden=!on;$('plus')?.setAttribute('aria-expa
 $('addCancel').onclick=()=>{openAdd(false);$('plus')?.focus()};
 $('addPanel').addEventListener('keydown',e=>{if(e.key==='Escape')$('addCancel').click()});
 $('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=S.lifts.findIndex(l=>l.id===S.sel),n=S.lifts.length;S.sel=S.lifts[(i+(e.key==='ArrowRight'?1:n-1))%n].id;commit();document.querySelector('.tab[aria-selected=true]')?.focus()});
-document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const to=b.dataset.u;if(to===S.unit)return;const f=to==='kg'?1/LB:LB;
-  for(const l of S.lifts)for(const e of l.entries)e.w=Math.round(e.w*f*100)/100;S.unit=to;commit()});
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.unit=b.dataset.u;commit()});
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{S.base=b.dataset.b;commit()});
-$('bar').addEventListener('input',()=>{const v=parseFloat($('bar').value);if(v>=0){S.bar=v;commit()}});
+$('bar').addEventListener('input',()=>{const v=parseFloat($('bar').value);if(v>=0){S.bar=Math.round(fromU(v)*1000)/1000;commit()}});
 $('fd').value=iso(new Date());
 $('logf').addEventListener('submit',e=>{e.preventDefault();const lift=S.lifts.find(l=>l.id===S.sel);if(!lift)return flash('Add a lift first.');
   const w=parseFloat($('fw').value),r=parseInt($('fr').value,10);if(!(w>0)||!(r>0))return;
-  const before=analyze(lift).cur;lift.entries.push({id:uid(),d:$('fd').value,w,r});
+  const before=analyze(lift).cur;lift.entries.push({id:uid(),d:$('fd').value,w:Math.round(fromU(w)*1000)/1000,r});
   const after=analyze(lift).cur;flash(after>before?`New 100%: ${n1(after)} ${S.unit}. Forecast updated.`:'Set logged.');$('fw').value='';commit()});
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const lift=S.lifts.find(l=>l.id===S.sel);const i=lift.entries.findIndex(x=>x.id===b.dataset.del);if(i<0)return;
   lastDel={lift:lift.id,e:lift.entries.splice(i,1)[0]};flash('Set deleted.',true);commit()});
@@ -300,7 +304,7 @@ $('delLift').onclick=()=>{const lift=S.lifts.find(l=>l.id===S.sel);if(!lift)retu
   S.lifts=S.lifts.filter(l=>l!==lift);S.sel=S.lifts[0]?.id||null;delArm=0;$('delLift').textContent='Delete lift';$('delLift').classList.remove('arm');flash(`Deleted ${lift.name}.`);commit()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);flash('Copied.')}catch{$('json').select();flash('Select-all done: copy with your keyboard.')}};
 $('load').onclick=()=>{try{const d=JSON.parse($('json').value);if(!Array.isArray(d.lifts))throw 0;
-  S.lifts=norm(d.lifts);
+  S.lifts=legacy(norm(d.lifts),d);
   if(d.unit==='lb'||d.unit==='kg')S.unit=d.unit;S.sel=S.lifts[0]?.id||null;flash('Data loaded.');commit()}catch{flash('That text is not valid data — check the format.')}};
 
 render();
@@ -310,8 +314,8 @@ render();
   db=await claude.use('db');if(!db)return;
   docRef=db.doc('log/main');
   const apply=snap=>{const v=snap&&(typeof snap.data==='function'?snap.data():snap.data!==undefined?snap.data:snap);
-    if(v&&Array.isArray(v.lifts)){if(writing)return;S.lifts=norm(v.lifts);if(v.unit)S.unit=v.unit;if(v.bar!=null)S.bar=v.bar;if(!S.lifts.find(l=>l.id===S.sel))S.sel=S.lifts[0]?.id||null;
-      try{localStorage.setItem('strengthlog',JSON.stringify(S))}catch{}render()}
+    if(v&&Array.isArray(v.lifts)){if(writing)return;S.lifts=legacy(norm(v.lifts),v);if(v.unit)S.unit=v.unit;if(v.bar!=null)S.bar=v.bar;if(!S.lifts.find(l=>l.id===S.sel))S.sel=S.lifts[0]?.id||null;
+      try{localStorage.setItem('strengthlog',JSON.stringify({...S,wu:'lb'}))}catch{}render()}
     else if(S.lifts.some(l=>!l.sample)){save();render()}else render()};
   docRef.onSnapshot(apply,()=>{});
 }catch{}})();
