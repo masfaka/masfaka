@@ -53,8 +53,8 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .hbtn:hover{background:rgba(255,255,255,.14)}.hbtn.arm{background:#fff;color:var(--red)}
 .tab.plus{font-size:20px;line-height:1;padding:4px 14px}.tab.plus[aria-expanded=true]{background:var(--bg);color:var(--ink)}
 .addp{background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:14px 16px;margin-bottom:14px}
-.addp form.log{background:none;padding:0;margin:0;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto}
-@media(max-width:700px){.addp form.log{grid-template-columns:repeat(3,minmax(0,1fr))}.addp .nm{grid-column:1/-1}.addp .row{grid-column:1/-1}}
+.addp form.log{background:none;padding:0;margin:0;grid-template-columns:minmax(0,420px) auto;justify-content:start}
+@media(max-width:600px){.addp form.log{grid-template-columns:minmax(0,1fr)}}
 .logbox{max-width:720px;margin-bottom:8px}
 form.log{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;background:var(--card);padding:16px;border-radius:12px;margin-bottom:12px}
 label{display:grid;gap:3px;font-size:12px;color:var(--mute)}
@@ -91,10 +91,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section class="band"><div class="wrap">
   <div class="addp" id="addPanel" hidden>
     <form class="log lift" id="liftf" aria-label="Add a lift">
-      <label class="nm">Lift name<input id="newLift" placeholder="e.g. Overhead press" required autocomplete="off"></label>
-      <label>Weight<input type="number" id="nlw" step="any" min="0" inputmode="decimal" required></label>
-      <label>Reps<input type="number" id="nlr" min="1" max="20" value="1" inputmode="numeric" required></label>
-      <label>Date<input type="date" id="nld" required></label>
+      <label class="nm">Lift Name<input id="newLift" placeholder="e.g. Overhead press" required autocomplete="off"></label>
       <div class="row"><button class="btn" type="submit">Add lift</button><button class="btn ghost" type="button" id="addCancel">Cancel</button></div>
     </form>
   </div>
@@ -279,7 +276,7 @@ function commit(){render();save()}
 function flash(t,undo){$('toast').innerHTML=esc(t)+(undo?' <button class="btn x" id="undo">Undo</button>':'');}
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;if(b.id==='plus'){openAdd($('addPanel').hidden);return}S.sel=b.dataset.id;commit()});
-function openAdd(on){$('addPanel').hidden=!on;$('plus')?.setAttribute('aria-expanded',on);if(on){$('nld').value=iso(new Date());$('newLift').focus()}}
+function openAdd(on){$('addPanel').hidden=!on;$('plus')?.setAttribute('aria-expanded',on);if(on)$('newLift').focus()}
 $('addCancel').onclick=()=>{openAdd(false);$('plus')?.focus()};
 $('addPanel').addEventListener('keydown',e=>{if(e.key==='Escape')$('addCancel').click()});
 $('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=S.lifts.findIndex(l=>l.id===S.sel),n=S.lifts.length;S.sel=S.lifts[(i+(e.key==='ArrowRight'?1:n-1))%n].id;commit();document.querySelector('.tab[aria-selected=true]')?.focus()});
@@ -295,8 +292,8 @@ $('logf').addEventListener('submit',e=>{e.preventDefault();const lift=S.lifts.fi
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const lift=S.lifts.find(l=>l.id===S.sel);const i=lift.entries.findIndex(x=>x.id===b.dataset.del);if(i<0)return;
   lastDel={lift:lift.id,e:lift.entries.splice(i,1)[0]};flash('Set deleted.',true);commit()});
 $('toast').addEventListener('click',e=>{if(e.target.id!=='undo'||!lastDel)return;S.lifts.find(l=>l.id===lastDel.lift)?.entries.push(lastDel.e);lastDel=null;flash('Restored.');commit()});
-$('liftf').addEventListener('submit',e=>{e.preventDefault();const n=$('newLift').value.trim(),w=parseFloat($('nlw').value),r=parseInt($('nlr').value,10);if(!n||!(w>0)||!(r>0))return;
-  const l={id:uid(),name:n,entries:[{id:uid(),d:$('nld').value||iso(new Date()),w,r}]};S.lifts.push(l);S.sel=l.id;$('liftf').reset();$('nlr').value=1;openAdd(false);flash(`Added ${n}: 100% = ${n1(e1(w,r))} ${S.unit}.`);commit()});
+$('liftf').addEventListener('submit',e=>{e.preventDefault();const n=$('newLift').value.trim();if(!n)return;
+  const l={id:uid(),name:n,entries:[]};S.lifts.push(l);S.sel=l.id;$('liftf').reset();openAdd(false);flash(`Added ${n}. Log your first set above.`);commit();$('fw').focus()});
 let delArm=0;
 $('delLift').onclick=()=>{const lift=S.lifts.find(l=>l.id===S.sel);if(!lift)return;
   if(Date.now()-delArm>3000){delArm=Date.now();$('delLift').textContent=`Tap again to delete ${lift.name}`;$('delLift').classList.add('arm');setTimeout(()=>{$('delLift').textContent='Delete lift';$('delLift').classList.remove('arm')},3000);return}
