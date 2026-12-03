@@ -49,6 +49,7 @@ th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
 th{font-size:12px;color:var(--mute);font-weight:600}
 td.r,th.r{text-align:right;white-space:nowrap}
 .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.logbox{max-width:720px;margin-bottom:8px}
 form.log{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;background:var(--card);padding:16px;border-radius:12px;margin-bottom:12px}
 label{display:grid;gap:3px;font-size:12px;color:var(--mute)}
 input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:38px;width:100%}
@@ -87,6 +88,16 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <button class="btn ghost" id="addLift">Add lift</button>
     <button class="btn ghost" id="delLift">Delete this lift</button>
   </div>
+  <div class="logbox">
+    <form class="log" id="logf" aria-label="Log a set">
+      <label>Date<input type="date" id="fd" required></label>
+      <label>Weight<input type="number" id="fw" step="any" min="0" inputmode="decimal" required></label>
+      <label>Reps<input type="number" id="fr" min="1" max="20" value="1" inputmode="numeric" required></label>
+      <button class="btn" type="submit" id="addSet">Add set</button>
+    </form>
+    <p class="hint" style="margin:0 0 4px">A single (1 rep) sets your 100% directly. Sets of 2–10 reps estimate it with the Epley formula.</p>
+    <div class="row toast" id="toast"></div>
+  </div>
   <p class="hint" id="sampleNote" hidden>Sample data shown. Add your own lifts below, or clear the samples in “Your data”.</p>
   <h2 class="finding" id="finding"></h2>
   <div class="hero">
@@ -111,15 +122,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <p class="hint">Totals rounded to the nearest 5 lb (never below the bar). Plates per side assume 45, 35, 25, 15, 10, 5 and 2.5 lb plates; kg columns are the same weights converted.</p>
   </div>
   <div>
-    <h2>Log a set</h2>
-    <form class="log" id="logf">
-      <label>Date<input type="date" id="fd" required></label>
-      <label>Weight<input type="number" id="fw" step="any" min="0" inputmode="decimal" required></label>
-      <label>Reps<input type="number" id="fr" min="1" max="20" value="1" inputmode="numeric" required></label>
-      <button class="btn" type="submit">Add set</button>
-    </form>
-    <p class="hint">A single (1 rep) sets your 100% directly. Sets of 2–10 reps estimate it with the Epley formula.</p>
-    <div class="row toast" id="toast"></div>
+    <h2>Sets logged</h2>
     <div class="scroll"><table class="hist"><thead><tr><th>Date</th><th class="r">Weight</th><th class="r">Reps</th><th class="r">Est. 100%</th><th class="r">% of 100%</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
   </div>
 </div></section>
@@ -168,7 +171,7 @@ const zone=p=>p>=.9?'var(--red)':p>=.8?'var(--blue)':p>=.7?'var(--yel)':'var(--g
 function analyze(lift){
   const es=[...(lift?.entries||[])].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   const prs=[];let max=0;
-  for(const e of es){const v=e1(e.w,e.r);if(v>max+1e-9){max=v;const last=prs[prs.length-1];if(last&&last.d===e.d)last.v=v;else prs.push({d:e.d,v,e})}}
+  for(const e of es){const v=e1(e.w,e.r);if(v>max+1e-9){max=v;const last=prs[prs.length-1];if(last&&last.d===e.d){last.v=v;last.e=e}else prs.push({d:e.d,v,e})}}
   const maxAt=d=>{let m=0;for(const p of prs){if(p.d<=d)m=p.v;else break}return m};
   if(!prs.length)return{es,prs,maxAt,cur:0};
   const recent=prs.slice(-6),gaps=[],incs=[];
