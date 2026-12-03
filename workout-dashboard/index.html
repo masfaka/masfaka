@@ -83,7 +83,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <header class="band top"><div class="wrap">
   <div class="toprow">
     <div><h1>Strength Log</h1></div>
-    <div class="row" style="flex-wrap:nowrap;gap:8px"><div class="seg" role="group" aria-label="Units"><button data-u="kg">kg</button><button data-u="lb">lb</button></div><button class="hbtn" id="delLift">Delete lift</button></div>
+    <div class="row" style="flex-wrap:nowrap;gap:8px"><div class="seg" role="group" aria-label="Units"><button data-u="kg">kg</button><button data-u="lb">lb</button></div><button class="hbtn" id="delLift">Delete Lift</button></div>
   </div>
   <div class="tabs" id="tabs" role="tablist"></div>
 </div></header>
@@ -91,17 +91,17 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <main>
 <section class="band"><div class="wrap">
   <div class="addp" id="addPanel" hidden>
-    <form class="log lift" id="liftf" aria-label="Add a lift">
-      <label class="nm">Lift Name<input id="newLift" placeholder="e.g. Overhead press" required autocomplete="off"></label>
-      <div class="row"><button class="btn" type="submit">Add lift</button><button class="btn ghost" type="button" id="addCancel">Cancel</button></div>
+    <form class="log lift" id="liftf" aria-label="Add a Lift">
+      <label class="nm">Lift Name<input id="newLift" placeholder="e.g. Overhead Press" required autocomplete="off"></label>
+      <div class="row"><button class="btn" type="submit">Add Lift</button><button class="btn ghost" type="button" id="addCancel">Cancel</button></div>
     </form>
   </div>
   <div class="logbox">
-    <form class="log" id="logf" aria-label="Log a set">
+    <form class="log" id="logf" aria-label="Log a Set">
       <label>Date<input type="date" id="fd" required></label>
-      <label>Weight<span class="wu"><input type="number" id="fw" step="any" min="0" inputmode="decimal" required><select id="fu" aria-label="Weight unit"><option value="lb">lb</option><option value="kg">kg</option></select></span></label>
+      <label>Weight<span class="wu"><input type="number" id="fw" step="any" min="0" inputmode="decimal" required><select id="fu" aria-label="Weight Unit"><option value="lb">lb</option><option value="kg">kg</option></select></span></label>
       <label>Reps<input type="number" id="fr" min="1" max="20" value="1" inputmode="numeric" required></label>
-      <button class="btn" type="submit" id="addSet">Add set</button>
+      <button class="btn" type="submit" id="addSet">Add Set</button>
     </form>
     <p class="hint" style="margin:0 0 4px">A single (1 rep) sets your 100% directly. Sets of 2–10 reps estimate it with the Epley formula.</p>
     <div class="row toast" id="toast"></div>
@@ -110,11 +110,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <h2 class="finding" id="finding"></h2>
   <div class="hero">
     <div>
-      <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Lift history and forecast"></svg></div>
+      <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Lift History and Forecast"></svg></div>
       <div class="legend">
-        <span><i style="background:var(--grn)"></i>under 70%</span><span><i style="background:var(--yel)"></i>70–80%</span>
+        <span><i style="background:var(--grn)"></i>Under 70%</span><span><i style="background:var(--yel)"></i>70–80%</span>
         <span><i style="background:var(--blue)"></i>80–90%</span><span><i style="background:var(--red)"></i>90%+</span>
-        <span>— your 100%</span><span>- - forecast</span>
+        <span>— Your 100%</span><span>- - Forecast</span>
       </div>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -123,24 +123,24 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <section class="band" style="padding-top:0"><div class="wrap cols">
   <div style="grid-column:1/-1">
-    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pctT">Working percentages</h2>
-      <div class="row"><div class="seg alt" role="group" aria-label="Percentages of"><button data-b="now">Current 100%</button><button data-b="next">Next 100%</button></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pctT">Working Percentages</h2>
+      <div class="row"><div class="seg alt" role="group" aria-label="Percentages Of"><button data-b="now">Current 100%</button><button data-b="next">Next 100%</button></div>
       <label class="inl"><span id="barL">Bar (lb)</span><input type="number" id="bar" min="0" step="any" inputmode="decimal"></label></div></div>
-    <div class="scroll"><table class="pt"><thead><tr><th>%</th><th class="r" id="thT">Total lb</th><th class="r" id="thS">Side lb</th><th>Plates per side</th></tr></thead><tbody id="pct"></tbody></table></div>
+    <div class="scroll"><table class="pt"><thead><tr><th>%</th><th class="r" id="thT">Total lb</th><th class="r" id="thS">Side lb</th><th>Plates per Side</th></tr></thead><tbody id="pct"></tbody></table></div>
     <p class="hint" id="pctH"></p>
   </div>
   <div>
-    <h2>Sets logged</h2>
+    <h2>Sets Logged</h2>
     <div class="scroll"><table class="hist"><thead><tr><th>Date</th><th class="r">Weight</th><th class="r">Reps</th><th class="r">Est. 100%</th><th class="r">% of 100%</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
   </div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <details><summary>Your data</summary>
+  <details><summary>Your Data</summary>
     <p class="hint" id="store"></p>
     <textarea id="json" aria-label="Data as JSON"></textarea>
     <div class="row" style="margin-top:10px">
-      <button class="btn ghost" id="copy">Copy</button><button class="btn ghost" id="load">Load pasted data</button>
+      <button class="btn ghost" id="copy">Copy</button><button class="btn ghost" id="load">Load Pasted Data</button>
     </div>
   </details>
 </div></section>
@@ -207,7 +207,7 @@ function render(){
   if(document.activeElement!==$('bar'))$('bar').value=n1(toU(S.bar??35));
   $('barL').textContent=`Bar (${u})`;$('thT').textContent=`Total ${u}`;$('thS').textContent=`Side ${u}`;
   $('pctH').textContent=`Totals rounded to what you can load with ${PL[u].join(', ')} ${u} plates on a ${n1(toU(S.bar??35))} ${u} bar.`;
-  $('tabs').innerHTML=S.lifts.map(l=>`<button class="tab" role="tab" data-id="${esc(l.id)}" aria-selected="${l.id===S.sel}">${esc(l.name)}</button>`).join('')+`<button class="tab plus" id="plus" aria-label="Add a lift" aria-expanded="${!$('addPanel').hidden}" aria-controls="addPanel">+</button>`;
+  $('tabs').innerHTML=S.lifts.map(l=>`<button class="tab" role="tab" data-id="${esc(l.id)}" aria-selected="${l.id===S.sel}">${esc(l.name)}</button>`).join('')+`<button class="tab plus" id="plus" aria-label="Add a Lift" aria-expanded="${!$('addPanel').hidden}" aria-controls="addPanel">+</button>`;
   $('sampleNote').hidden=!S.lifts.some(l=>l.sample);
   const name=lift?esc(lift.name):'Add a lift';
   if(!lift||!A.prs.length){
@@ -220,18 +220,18 @@ function render(){
     $('kpis').innerHTML=`
       <div class="kpi"><div class="lab">Current 100%</div><div class="big">${n1(A.cur)}<small>${u}</small></div>
         <div class="note">Set ${fmt(pd(A.last.d))} (${ago?ago+' days ago':'today'}) with ${A.last.e.r===1?'a single':A.last.e.r+' reps at '+n1(A.last.e.w)+' '+u}</div></div>
-      <div class="kpi next"><div class="lab">Next 100% forecast</div><div class="big">${n1(nx.v)}<small>${u}</small></div>
-        <div class="note">${A.overdue?'Due now — past your usual gap':days===0?'Today':'Around '+fmt(pd(nx.d))+', in '+days+' days'}</div></div>
-      <div class="kpi"><div class="lab">Your pace</div><div class="big">+${n1(A.step)}<small>${u}</small></div>
+      <div class="kpi next"><div class="lab">Next 100% Forecast</div><div class="big">${n1(nx.v)}<small>${u}</small></div>
+        <div class="note">${A.overdue?'Due Now — Past Your Usual Gap':days===0?'Today':'Around '+fmt(pd(nx.d))+', in '+days+' days'}</div></div>
+      <div class="kpi"><div class="lab">Your Pace</div><div class="big">+${n1(A.step)}<small>${u}</small></div>
         <div class="note">${A.n>1?`every ~${A.gap} days, from your last ${Math.min(A.n,6)} records${A.stalled?`, slowed by ${A.since} days without a new max`:''}${A.enough?'':'. Log more maxes to sharpen this.'}`:A.stalled?`every ~${A.gap} days: no new max for ${A.since} days.`:`every ~2 weeks: a starting guess until you log a second max.`}</div></div>`;
     const nextMax=nx.v;
     const base=S.base==='next'?nextMax:A.cur,bar=toU(+S.bar||0),ps=u==='kg'?1.25:2.5;
-    $('pctT').textContent=`Working percentages · 100% = ${n1(base)} ${u}`;
+    $('pctT').textContent=`Working Percentages · 100% = ${n1(base)} ${u}`;
     $('pct').innerHTML=[100,95,90,85,80,75,70,65,60,55,50].map(p=>{const sd=Math.max(0,Math.round((base*p/100-bar)/2/ps)*ps),t=bar+2*sd;
       return `<tr><td><span class="sw" style="background:${zone(p/100)}"></span>${p}%</td><td class="r">${n1(t)}</td><td class="r">${n1(sd)}</td><td>${plates(sd)}</td></tr>`}).join('');
   }
   const prIds=new Set(A.prs.map(p=>p.e.id));
-  $('hist').innerHTML=[...A.es].reverse().map(e=>{const m=A.maxAt(e.d),p=m?e.w/m:0;return`<tr><td>${esc(fmt(pd(e.d)))}${prIds.has(e.id)?' <span class="pr">new 100%</span>':''}</td><td class="r">${n1(e.w)} ${u}</td><td class="r">${esc(e.r)}</td><td class="r">${n1(e1(e.w,e.r))}</td><td class="r"><span class="sw" style="background:${zone(p)}"></span>${Math.round(p*100)}%</td><td class="r"><button class="btn x" data-del="${esc(e.id)}" aria-label="Delete set">✕</button></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No sets yet.</td></tr>';
+  $('hist').innerHTML=[...A.es].reverse().map(e=>{const m=A.maxAt(e.d),p=m?e.w/m:0;return`<tr><td>${esc(fmt(pd(e.d)))}${prIds.has(e.id)?' <span class="pr">New 100%</span>':''}</td><td class="r">${n1(e.w)} ${u}</td><td class="r">${esc(e.r)}</td><td class="r">${n1(e1(e.w,e.r))}</td><td class="r"><span class="sw" style="background:${zone(p)}"></span>${Math.round(p*100)}%</td><td class="r"><button class="btn x" data-del="${esc(e.id)}" aria-label="Delete Set">✕</button></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No sets yet.</td></tr>';
   $('json').value=JSON.stringify({unit:S.unit,wu:'lb',bar:S.bar,lifts:S.lifts},null,1);
   $('store').textContent=docRef?'Saved to your account: it follows you to any device where you open this page.':'Saved in this browser only.';
   draw();
@@ -304,8 +304,8 @@ $('liftf').addEventListener('submit',e=>{e.preventDefault();const n=$('newLift')
   const l={id:uid(),name:n,entries:[]};S.lifts.push(l);S.sel=l.id;$('liftf').reset();openAdd(false);flash(`Added ${n}. Log your first set above.`);commit();$('fw').focus()});
 let delArm=0;
 $('delLift').onclick=()=>{const lift=S.lifts.find(l=>l.id===S.sel);if(!lift)return;
-  if(Date.now()-delArm>3000){delArm=Date.now();$('delLift').textContent=`Tap again to delete ${lift.name}`;$('delLift').classList.add('arm');setTimeout(()=>{$('delLift').textContent='Delete lift';$('delLift').classList.remove('arm')},3000);return}
-  S.lifts=S.lifts.filter(l=>l!==lift);S.sel=S.lifts[0]?.id||null;delArm=0;$('delLift').textContent='Delete lift';$('delLift').classList.remove('arm');flash(`Deleted ${lift.name}.`);commit()};
+  if(Date.now()-delArm>3000){delArm=Date.now();$('delLift').textContent=`Tap Again to Delete ${lift.name}`;$('delLift').classList.add('arm');setTimeout(()=>{$('delLift').textContent='Delete Lift';$('delLift').classList.remove('arm')},3000);return}
+  S.lifts=S.lifts.filter(l=>l!==lift);S.sel=S.lifts[0]?.id||null;delArm=0;$('delLift').textContent='Delete Lift';$('delLift').classList.remove('arm');flash(`Deleted ${lift.name}.`);commit()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);flash('Copied.')}catch{$('json').select();flash('Select-all done: copy with your keyboard.')}};
 $('load').onclick=()=>{try{const d=JSON.parse($('json').value);if(!Array.isArray(d.lifts))throw 0;
   S.lifts=legacy(norm(d.lifts),d);
