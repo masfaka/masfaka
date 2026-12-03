@@ -19,10 +19,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Barlow,system-
 .band{padding:clamp(14px,2.5vw,32px) max(4vw,14px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1,h2,.big,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05}
-h1{font-size:clamp(24px,3.5vw,32px);margin:0;letter-spacing:.01em}
+h1{white-space:nowrap;font-size:clamp(22px,3.5vw,32px);margin:0;letter-spacing:.01em}
 h2{font-size:21px;margin:0 0 10px;text-wrap:balance}
 .top{background:var(--hdr);color:#fff;padding-bottom:0}
-.toprow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.toprow{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;justify-content:space-between}
 .sub{opacity:.85;margin:4px 0 0}
 .tabs{display:flex;gap:3px;overflow-x:auto;margin-top:12px}
 .tab{flex:none;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 14px Barlow,sans-serif;padding:7px 12px;min-height:34px;border-radius:8px 8px 0 0;cursor:pointer}
@@ -49,6 +49,12 @@ th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
 th{font-size:12px;color:var(--mute);font-weight:600}
 td.r,th.r{text-align:right;white-space:nowrap}
 .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.hbtn{border:1px solid rgba(255,255,255,.45);background:none;color:#fff;font:600 13px Barlow,sans-serif;border-radius:999px;min-height:34px;padding:0 14px;cursor:pointer}
+.hbtn:hover{background:rgba(255,255,255,.14)}.hbtn.arm{background:#fff;color:var(--red)}
+.tab.plus{font-size:20px;line-height:1;padding:4px 14px}.tab.plus[aria-expanded=true]{background:var(--bg);color:var(--ink)}
+.addp{background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.addp form.log{background:none;padding:0;margin:0;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto}
+@media(max-width:700px){.addp form.log{grid-template-columns:repeat(3,minmax(0,1fr))}.addp .nm{grid-column:1/-1}.addp .row{grid-column:1/-1}}
 .logbox{max-width:720px;margin-bottom:8px}
 form.log{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;background:var(--card);padding:16px;border-radius:12px;margin-bottom:12px}
 label{display:grid;gap:3px;font-size:12px;color:var(--mute)}
@@ -76,17 +82,21 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <header class="band top"><div class="wrap">
   <div class="toprow">
     <div><h1>Strength Log</h1></div>
-    <div class="seg" role="group" aria-label="Units"><button data-u="kg">kg</button><button data-u="lb">lb</button></div>
+    <div class="row" style="flex-wrap:nowrap;gap:8px"><div class="seg" role="group" aria-label="Units"><button data-u="kg">kg</button><button data-u="lb">lb</button></div><button class="hbtn" id="delLift">Delete lift</button></div>
   </div>
   <div class="tabs" id="tabs" role="tablist"></div>
 </div></header>
 
 <main>
 <section class="band"><div class="wrap">
-  <div class="row" style="margin-bottom:14px">
-    <input id="newLift" placeholder="New lift, e.g. Overhead press" style="max-width:280px" aria-label="New lift name">
-    <button class="btn ghost" id="addLift">Add lift</button>
-    <button class="btn ghost" id="delLift">Delete this lift</button>
+  <div class="addp" id="addPanel" hidden>
+    <form class="log lift" id="liftf" aria-label="Add a lift">
+      <label class="nm">Lift name<input id="newLift" placeholder="e.g. Overhead press" required autocomplete="off"></label>
+      <label>Weight<input type="number" id="nlw" step="any" min="0" inputmode="decimal" required></label>
+      <label>Reps<input type="number" id="nlr" min="1" max="20" value="1" inputmode="numeric" required></label>
+      <label>Date<input type="date" id="nld" required></label>
+      <div class="row"><button class="btn" type="submit">Add lift</button><button class="btn ghost" type="button" id="addCancel">Cancel</button></div>
+    </form>
   </div>
   <div class="logbox">
     <form class="log" id="logf" aria-label="Log a set">
@@ -191,7 +201,7 @@ function render(){
   document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));
   document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===(S.base||'now')));
   if(document.activeElement!==$('bar'))$('bar').value=S.bar??35;
-  $('tabs').innerHTML=S.lifts.map(l=>`<button class="tab" role="tab" data-id="${esc(l.id)}" aria-selected="${l.id===S.sel}">${esc(l.name)}</button>`).join('');
+  $('tabs').innerHTML=S.lifts.map(l=>`<button class="tab" role="tab" data-id="${esc(l.id)}" aria-selected="${l.id===S.sel}">${esc(l.name)}</button>`).join('')+`<button class="tab plus" id="plus" aria-label="Add a lift" aria-expanded="${!$('addPanel').hidden}" aria-controls="addPanel">+</button>`;
   $('sampleNote').hidden=!S.lifts.some(l=>l.sample);
   const name=lift?esc(lift.name):'Add a lift';
   if(!lift||!A.prs.length){
@@ -268,7 +278,10 @@ const norm=ls=>ls.map(l=>({id:String(l.id||uid()),name:String(l.name||'Lift'),..
 function commit(){render();save()}
 function flash(t,undo){$('toast').innerHTML=esc(t)+(undo?' <button class="btn x" id="undo">Undo</button>':'');}
 
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){S.sel=b.dataset.id;commit()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;if(b.id==='plus'){openAdd($('addPanel').hidden);return}S.sel=b.dataset.id;commit()});
+function openAdd(on){$('addPanel').hidden=!on;$('plus')?.setAttribute('aria-expanded',on);if(on){$('nld').value=iso(new Date());$('newLift').focus()}}
+$('addCancel').onclick=()=>{openAdd(false);$('plus')?.focus()};
+$('addPanel').addEventListener('keydown',e=>{if(e.key==='Escape')$('addCancel').click()});
 $('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=S.lifts.findIndex(l=>l.id===S.sel),n=S.lifts.length;S.sel=S.lifts[(i+(e.key==='ArrowRight'?1:n-1))%n].id;commit();document.querySelector('.tab[aria-selected=true]')?.focus()});
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const to=b.dataset.u;if(to===S.unit)return;const f=to==='kg'?1/LB:LB;
   for(const l of S.lifts)for(const e of l.entries)e.w=Math.round(e.w*f*100)/100;S.unit=to;commit()});
@@ -282,11 +295,12 @@ $('logf').addEventListener('submit',e=>{e.preventDefault();const lift=S.lifts.fi
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const lift=S.lifts.find(l=>l.id===S.sel);const i=lift.entries.findIndex(x=>x.id===b.dataset.del);if(i<0)return;
   lastDel={lift:lift.id,e:lift.entries.splice(i,1)[0]};flash('Set deleted.',true);commit()});
 $('toast').addEventListener('click',e=>{if(e.target.id!=='undo'||!lastDel)return;S.lifts.find(l=>l.id===lastDel.lift)?.entries.push(lastDel.e);lastDel=null;flash('Restored.');commit()});
-$('addLift').onclick=()=>{const n=$('newLift').value.trim();if(!n)return $('newLift').focus();const l={id:uid(),name:n,entries:[]};S.lifts.push(l);S.sel=l.id;$('newLift').value='';commit()};
+$('liftf').addEventListener('submit',e=>{e.preventDefault();const n=$('newLift').value.trim(),w=parseFloat($('nlw').value),r=parseInt($('nlr').value,10);if(!n||!(w>0)||!(r>0))return;
+  const l={id:uid(),name:n,entries:[{id:uid(),d:$('nld').value||iso(new Date()),w,r}]};S.lifts.push(l);S.sel=l.id;$('liftf').reset();$('nlr').value=1;openAdd(false);flash(`Added ${n}: 100% = ${n1(e1(w,r))} ${S.unit}.`);commit()});
 let delArm=0;
 $('delLift').onclick=()=>{const lift=S.lifts.find(l=>l.id===S.sel);if(!lift)return;
-  if(Date.now()-delArm>3000){delArm=Date.now();$('delLift').textContent=`Tap again to delete ${lift.name}`;setTimeout(()=>$('delLift').textContent='Delete this lift',3000);return}
-  S.lifts=S.lifts.filter(l=>l!==lift);S.sel=S.lifts[0]?.id||null;delArm=0;$('delLift').textContent='Delete this lift';commit()};
+  if(Date.now()-delArm>3000){delArm=Date.now();$('delLift').textContent=`Tap again to delete ${lift.name}`;$('delLift').classList.add('arm');setTimeout(()=>{$('delLift').textContent='Delete lift';$('delLift').classList.remove('arm')},3000);return}
+  S.lifts=S.lifts.filter(l=>l!==lift);S.sel=S.lifts[0]?.id||null;delArm=0;$('delLift').textContent='Delete lift';$('delLift').classList.remove('arm');flash(`Deleted ${lift.name}.`);commit()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);flash('Copied.')}catch{$('json').select();flash('Select-all done: copy with your keyboard.')}};
 $('load').onclick=()=>{try{const d=JSON.parse($('json').value);if(!Array.isArray(d.lifts))throw 0;
   S.lifts=norm(d.lifts);
