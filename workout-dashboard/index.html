@@ -188,13 +188,16 @@ function analyze(lift){
   const recent=prs.slice(-6),gaps=[],incs=[];
   for(let i=1;i<recent.length;i++){gaps.push((pd(recent[i].d)-pd(recent[i-1].d))/DAY);incs.push(recent[i].v-recent[i-1].v)}
   const enough=gaps.length>=2;
-  const gap=gaps.length?Math.max(3,Math.round(gaps.reduce((a,b)=>a+b)/gaps.length)):14;
-  const step=Math.max(inc(),rnd(incs.length?incs.reduce((a,b)=>a+b)/incs.length:inc()));
-  const last=prs[prs.length-1],cur=last.v;
+  const last=prs[prs.length-1],cur=last.v,since=Math.round((TODAY-pd(last.d))/DAY);
+  const g0=gaps.length?gaps.reduce((a,b)=>a+b)/gaps.length:14;
+  // a stretch with no new max that is already longer than usual counts as a gap too, so the pace slows while you stall
+  const stalled=since>g0,gl=stalled?[...gaps,since]:gaps;
+  const gap=gl.length?Math.max(3,Math.round(gl.reduce((a,b)=>a+b)/gl.length)):14;
+  const h=inc()/2,step=incs.length?Math.max(h,Math.round(incs.reduce((a,b)=>a+b)/incs.length/h)*h):inc();
   let nd=addD(pd(last.d),gap);const overdue=nd<TODAY;if(overdue)nd=TODAY;
-  const proj=[];let v=rnd(cur)<cur+inc()/2?rnd(cur)+step:rnd(cur);
+  const proj=[];let v=Math.round((cur+step)/h)*h;
   for(let d=nd,i=0;d<=addD(TODAY,56)&&i<12;d=addD(d,gap),i++){proj.push({d:iso(d),v});v+=step}
-  return{es,prs,maxAt,cur,last,gap,step,proj,overdue,enough,n:prs.length};
+  return{es,prs,maxAt,cur,last,gap,step,proj,overdue,enough,stalled,since,n:prs.length};
 }
 
 function render(){
@@ -220,7 +223,7 @@ function render(){
       <div class="kpi next"><div class="lab">Next 100% forecast</div><div class="big">${n1(nx.v)}<small>${u}</small></div>
         <div class="note">${A.overdue?'Due now — past your usual gap':days===0?'Today':'Around '+fmt(pd(nx.d))+', in '+days+' days'}</div></div>
       <div class="kpi"><div class="lab">Your pace</div><div class="big">+${n1(A.step)}<small>${u}</small></div>
-        <div class="note">${A.n>1?`every ~${A.gap} days, from your last ${Math.min(A.n,6)} records${A.enough?'':'. Log more maxes to sharpen this.'}`:`every ~2 weeks: a starting guess until you log a second max.`}</div></div>`;
+        <div class="note">${A.n>1?`every ~${A.gap} days, from your last ${Math.min(A.n,6)} records${A.stalled?`, slowed by ${A.since} days without a new max`:''}${A.enough?'':'. Log more maxes to sharpen this.'}`:A.stalled?`every ~${A.gap} days: no new max for ${A.since} days.`:`every ~2 weeks: a starting guess until you log a second max.`}</div></div>`;
     const nextMax=nx.v;
     const base=S.base==='next'?nextMax:A.cur,bar=toU(+S.bar||0),ps=u==='kg'?1.25:2.5;
     $('pctT').textContent=`Working percentages · 100% = ${n1(base)} ${u}`;
