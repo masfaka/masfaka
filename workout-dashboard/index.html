@@ -82,6 +82,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <main>
 <section class="band"><div class="wrap">
+  <div class="row" style="margin-bottom:14px">
+    <input id="newLift" placeholder="New lift, e.g. Overhead press" style="max-width:280px" aria-label="New lift name">
+    <button class="btn ghost" id="addLift">Add lift</button>
+    <button class="btn ghost" id="delLift">Delete this lift</button>
+  </div>
   <p class="hint" id="sampleNote" hidden>Sample data shown. Add your own lifts below, or clear the samples in “Your data”.</p>
   <h2 class="finding" id="finding"></h2>
   <div class="hero">
@@ -120,11 +125,6 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <div class="row" style="margin-bottom:16px">
-    <input id="newLift" placeholder="New lift, e.g. Overhead press" style="max-width:320px" aria-label="New lift name">
-    <button class="btn ghost" id="addLift">Add lift</button>
-    <button class="btn ghost" id="delLift">Delete this lift</button>
-  </div>
   <details><summary>Your data</summary>
     <p class="hint" id="store"></p>
     <textarea id="json" aria-label="Data as JSON"></textarea>
