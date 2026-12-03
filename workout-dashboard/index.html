@@ -70,8 +70,12 @@ table.pt,table.hist{table-layout:fixed;min-width:100%}
 table.pt th,table.hist th{text-align:center;vertical-align:bottom;padding:8px 10px}
 table.pt td,table.hist td{text-align:left;padding:7px 10px;white-space:normal}
 table.hist col.act{width:52px}table.hist td:last-child{text-align:center}
-.scroll{position:relative}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:600px){table.pt th,table.hist th,table.pt td,table.hist td{padding:6px 4px}table.hist col.act{width:36px}table.hist{min-width:520px}}
+.scroll{position:relative}.sumk{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
+.sumt .go{all:unset;white-space:normal;cursor:pointer;font-weight:700;color:var(--ink);border-bottom:2px solid var(--line)}.sumt .go:hover{border-color:var(--blue)}.sumt .go:focus-visible{outline:3px solid var(--yel)}
+.mb{height:6px;background:var(--line);border-radius:3px;margin-top:4px;max-width:160px}.mb i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.sub2{display:block;font-size:12px;color:var(--mute)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){table.pt th,table.hist th,table.pt td,table.hist td{padding:6px 4px}table.hist col.act{width:36px}table.hist{min-width:520px}table.sumt{min-width:640px}}
 .seg.alt{background:var(--card)}.seg.alt button{color:var(--ink);padding:0 12px}.seg.alt button[aria-pressed=true]{background:var(--blue);color:#fff}
 label.inl{display:flex;align-items:center;gap:8px}label.inl input{width:84px}
 .pr{color:var(--pr);font-weight:600}
@@ -102,6 +106,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="row"><button class="btn" type="submit">Add Lift</button><button class="btn ghost" type="button" id="addCancel">Cancel</button></div>
     </form>
   </div>
+  <div id="sumView" hidden>
+    <h2 class="finding" id="sumT">All Lifts</h2>
+    <div class="kpis sumk" id="sumK"></div>
+    <div class="scroll"><table class="pt sumt"><thead><tr><th>Lift</th><th id="sH1">100% (lb)</th><th>Achieved</th><th>Last Logged</th><th id="sH2">Next 100% (lb)</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
+    <p class="hint">Tap a lift to open its tab. "Achieved" is the day you set your current 100%; "Last Logged" is your most recent set of any weight.</p>
+  </div>
+  <div id="liftA">
   <div class="logbox">
     <form class="log" id="logf" aria-label="Log a Set">
       <label>Date<input type="date" id="fd" required></label>
@@ -125,9 +136,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     </div>
     <div class="kpis" id="kpis"></div>
   </div>
+  </div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap cols">
+<section class="band" style="padding-top:0" id="liftB"><div class="wrap cols">
   <div style="grid-column:1/-1">
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pctT">Working Percentages</h2>
       <div class="row"><div class="seg alt" role="group" aria-label="Percentages Of"><button data-b="now">Current 100%</button><button data-b="next">Next 100%</button></div>
@@ -173,7 +185,7 @@ let S={unit:'lb',bar:35,lifts:defaults(),sel:null,base:'now'};
 const LB=2.20462;
 const legacy=(ls,v)=>{if(v.unit==='kg'&&!v.wu)for(const l of ls)for(const e of l.entries)e.w=Math.round(e.w*LB*1000)/1000;return ls};
 try{const l=JSON.parse(localStorage.getItem('strengthlog'));if(l&&Array.isArray(l.lifts)&&!l.lifts.some(x=>x.sample))S={...S,...l,lifts:legacy(l.lifts,l)}}catch{}
-if(!S.sel||!S.lifts.find(l=>l.id===S.sel))S.sel=S.lifts[0]?.id||null;
+S.sel='__sum';
 let db=null,docRef=null,saveT=null,writing=false,lastDel=null;
 
 const PL={lb:[45,35,25,15,10,5,2.5],kg:[25,20,15,10,5,2.5,1.25]};
@@ -206,6 +218,30 @@ function analyze(lift){
   return{es,prs,maxAt,cur,last,gap,step,proj,overdue,enough,stalled,since,n:prs.length};
 }
 
+function renderSum(){
+  const u=S.unit,ago=d=>{const n=Math.round((TODAY-pd(d))/DAY);return n<=0?'today':n===1?'yesterday':n+' days ago'},inD=d=>{const n=Math.round((pd(d)-TODAY)/DAY);return n<=0?'due now':'in '+n+' days'};
+  const rows=S.lifts.map(l=>({l,A:analyze(l)}));
+  const top=Math.max(1,...rows.map(r=>r.A.cur||0));
+  $('sH1').textContent=`100% (${u})`;$('sH2').textContent=`Next 100% (${u})`;
+  $('sumT').textContent=`All Lifts · ${S.lifts.length} tracked`;
+  const withPr=rows.filter(r=>r.A.prs.length);
+  const recent=withPr.reduce((n,r)=>n+r.A.prs.filter(p=>(TODAY-pd(p.d))/DAY<=30).length,0);
+  const soon=withPr.slice().sort((a,b)=>a.A.proj[0].d<b.A.proj[0].d?-1:1)[0];
+  const latest=rows.flatMap(r=>r.A.es.map(e=>({e,l:r.l}))).sort((a,b)=>a.e.d<b.e.d?1:-1)[0];
+  $('sumK').innerHTML=`
+    <div class="kpi"><div class="lab">Maxes Logged (30 Days)</div><div class="big">${recent}</div><div class="note">across ${withPr.length} lifts with a logged max</div></div>
+    <div class="kpi next"><div class="lab">Next Expected 100%</div><div class="big">${soon?n1(soon.A.proj[0].v)+`<small>${u}</small>`:'—'}</div><div class="note">${soon?esc(soon.l.name)+', '+inD(soon.A.proj[0].d):'Log a max to see a forecast'}</div></div>
+    <div class="kpi"><div class="lab">Last Logged</div><div class="big">${latest?esc(fmt(pd(latest.e.d))):'—'}</div><div class="note">${latest?esc(latest.l.name)+': '+n1(latest.e.w)+' '+u+' × '+esc(latest.e.r):'No sets yet'}</div></div>`;
+  $('sumB').innerHTML=rows.map(({l,A})=>{const lastE=A.es[A.es.length-1];
+    if(!A.prs.length)return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
+    const nx=A.proj[0];
+    return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td>
+      <td>${n1(A.cur)}<div class="mb"><i style="width:${(A.cur/top*100).toFixed(1)}%"></i></div></td>
+      <td>${esc(fmt(pd(A.last.d)))}<span class="sub2">${ago(A.last.d)}</span></td>
+      <td>${esc(fmt(pd(lastE.d)))}<span class="sub2">${ago(lastE.d)}</span></td>
+      <td>${n1(nx.v)}</td>
+      <td>${esc(fmt(pd(nx.d)))}<span class="sub2">${inD(nx.d)}</span></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No lifts yet — tap + to add one.</td></tr>';
+}
 function render(){
   const lift=S.lifts.find(l=>l.id===S.sel),A=analyze(lift),u=S.unit;
   document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));
@@ -213,8 +249,12 @@ function render(){
   if(document.activeElement!==$('bar'))$('bar').value=n1(toU(S.bar??35));
   $('barL').textContent=`Bar (${u})`;$('thT').textContent=`Total (${u})`;$('thS').textContent=`Side (${u})`;$('thW').textContent=`Weight (${u})`;$('thE').textContent=`Est. 100% (${u})`;
   $('pctH').textContent=`Totals rounded to what you can load with ${PL[u].join(', ')} ${u} plates on a ${n1(toU(S.bar??35))} ${u} bar.`;
-  $('tabs').innerHTML=S.lifts.map(l=>`<button class="tab" role="tab" data-id="${esc(l.id)}" aria-selected="${l.id===S.sel}">${esc(l.name)}</button>`).join('')+`<button class="tab plus" id="plus" aria-label="Add a Lift" aria-expanded="${!$('addPanel').hidden}" aria-controls="addPanel">+</button>`;
+  $('tabs').innerHTML=`<button class="tab" role="tab" data-id="__sum" aria-selected="${S.sel==='__sum'}">Summary</button>`+S.lifts.map(l=>`<button class="tab" role="tab" data-id="${esc(l.id)}" aria-selected="${l.id===S.sel}">${esc(l.name)}</button>`).join('')+`<button class="tab plus" id="plus" aria-label="Add a Lift" aria-expanded="${!$('addPanel').hidden}" aria-controls="addPanel">+</button>`;
   $('sampleNote').hidden=!S.lifts.some(l=>l.sample);
+  const sum=S.sel==='__sum';$('sumView').hidden=!sum;$('liftA').hidden=sum;$('liftB').hidden=sum;$('delLift').hidden=sum;
+  $('json').value=JSON.stringify({unit:S.unit,wu:'lb',bar:S.bar,lifts:S.lifts},null,1);
+  $('store').textContent=docRef?'Saved to your account: it follows you to any device where you open this page.':'Saved in this browser only.';
+  if(sum)return renderSum();
   const name=lift?esc(lift.name):'Add a lift';
   if(!lift||!A.prs.length){
     $('finding').innerHTML=lift?`${name}: log your first set to see your 100%`:'Add a lift to start';
@@ -238,14 +278,12 @@ function render(){
   }
   const prIds=new Set(A.prs.map(p=>p.e.id));
   $('hist').innerHTML=[...A.es].reverse().map(e=>{const m=A.maxAt(e.d),p=m?e.w/m:0;return`<tr><td>${esc(fmt(pd(e.d)))}${prIds.has(e.id)?' <span class="pr">New 100%</span>':''}</td><td class="r">${n1(e.w)}</td><td class="r">${esc(e.r)}</td><td class="r">${n1(e1(e.w,e.r))}</td><td class="r"><span class="sw" style="background:${zone(p)}"></span>${Math.round(p*100)}%</td><td class="r"><button class="btn x" data-del="${esc(e.id)}" aria-label="Delete Set">✕</button></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No sets yet.</td></tr>';
-  $('json').value=JSON.stringify({unit:S.unit,wu:'lb',bar:S.bar,lifts:S.lifts},null,1);
-  $('store').textContent=docRef?'Saved to your account: it follows you to any device where you open this page.':'Saved in this browser only.';
   draw();
 }
 
 const svg=$('chart');
 function draw(){
-  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  if($('liftA').hidden)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   const lift=S.lifts.find(l=>l.id===S.sel),A=analyze(lift);
   if(!A.prs.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)">Log a set to draw your chart</text>`;return}
   const narrow=W<520,P={l:narrow?36:46,r:narrow?40:50,t:18,b:28};
@@ -294,7 +332,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)re
 function openAdd(on){$('addPanel').hidden=!on;$('plus')?.setAttribute('aria-expanded',on);if(on)$('newLift').focus()}
 $('addCancel').onclick=()=>{openAdd(false);$('plus')?.focus()};
 $('addPanel').addEventListener('keydown',e=>{if(e.key==='Escape')$('addCancel').click()});
-$('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=S.lifts.findIndex(l=>l.id===S.sel),n=S.lifts.length;S.sel=S.lifts[(i+(e.key==='ArrowRight'?1:n-1))%n].id;commit();document.querySelector('.tab[aria-selected=true]')?.focus()});
+$('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ids=['__sum',...S.lifts.map(l=>l.id)],i=ids.indexOf(S.sel),n=ids.length;S.sel=ids[(i+(e.key==='ArrowRight'?1:n-1))%n];commit();document.querySelector('.tab[aria-selected=true]')?.focus()});
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.unit=b.dataset.u;$('fu').value=S.unit;commit()});
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{S.base=b.dataset.b;commit()});
 $('bar').addEventListener('input',()=>{const v=parseFloat($('bar').value);if(v>=0){S.bar=Math.round(fromU(v)*1000)/1000;commit()}});
@@ -303,6 +341,7 @@ $('logf').addEventListener('submit',e=>{e.preventDefault();const lift=S.lifts.fi
   const w=parseFloat($('fw').value),r=parseInt($('fr').value,10);if(!(w>0)||!(r>0))return;
   const before=analyze(lift).cur;const inU=$('fu').value,wLb=inU==='kg'?w*LB:w;lift.entries.push({id:uid(),d:$('fd').value,w:Math.round(wLb*1000)/1000,r});
   const after=analyze(lift).cur;const conv=inU===S.unit?'':` (${n1(w)} ${inU} = ${n1(toU(wLb))} ${S.unit})`;flash(after>before?`New 100%: ${n1(after)} ${S.unit}${conv}. Forecast updated.`:`Set logged${conv}.`);$('fw').value='';commit()});
+$('sumB').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){S.sel=b.dataset.go;commit();scrollTo(0,0)}});
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const lift=S.lifts.find(l=>l.id===S.sel);const i=lift.entries.findIndex(x=>x.id===b.dataset.del);if(i<0)return;
   lastDel={lift:lift.id,e:lift.entries.splice(i,1)[0]};flash('Set deleted.',true);commit()});
 $('toast').addEventListener('click',e=>{if(e.target.id!=='undo'||!lastDel)return;S.lifts.find(l=>l.id===lastDel.lift)?.entries.push(lastDel.e);lastDel=null;flash('Restored.');commit()});
@@ -311,11 +350,11 @@ $('liftf').addEventListener('submit',e=>{e.preventDefault();const n=$('newLift')
 let delArm=0;
 $('delLift').onclick=()=>{const lift=S.lifts.find(l=>l.id===S.sel);if(!lift)return;
   if(Date.now()-delArm>3000){delArm=Date.now();$('delLift').textContent=`Tap Again to Delete ${lift.name}`;$('delLift').classList.add('arm');setTimeout(()=>{$('delLift').textContent='Delete Lift';$('delLift').classList.remove('arm')},3000);return}
-  S.lifts=S.lifts.filter(l=>l!==lift);S.sel=S.lifts[0]?.id||null;delArm=0;$('delLift').textContent='Delete Lift';$('delLift').classList.remove('arm');flash(`Deleted ${lift.name}.`);commit()};
+  S.lifts=S.lifts.filter(l=>l!==lift);S.sel='__sum';delArm=0;$('delLift').textContent='Delete Lift';$('delLift').classList.remove('arm');flash(`Deleted ${lift.name}.`);commit()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);flash('Copied.')}catch{$('json').select();flash('Select-all done: copy with your keyboard.')}};
 $('load').onclick=()=>{try{const d=JSON.parse($('json').value);if(!Array.isArray(d.lifts))throw 0;
   S.lifts=legacy(norm(d.lifts),d);
-  if(d.unit==='lb'||d.unit==='kg')S.unit=d.unit;S.sel=S.lifts[0]?.id||null;flash('Data loaded.');commit()}catch{flash('That text is not valid data — check the format.')}};
+  if(d.unit==='lb'||d.unit==='kg')S.unit=d.unit;S.sel='__sum';flash('Data loaded.');commit()}catch{flash('That text is not valid data — check the format.')}};
 
 render();
 
@@ -324,7 +363,7 @@ render();
   db=await claude.use('db');if(!db)return;
   docRef=db.doc('log/main');
   const apply=snap=>{const v=snap&&(typeof snap.data==='function'?snap.data():snap.data!==undefined?snap.data:snap);
-    if(v&&Array.isArray(v.lifts)){if(writing)return;S.lifts=legacy(norm(v.lifts),v);if(v.unit){S.unit=v.unit;$('fu').value=S.unit}if(v.bar!=null)S.bar=v.bar;if(!S.lifts.find(l=>l.id===S.sel))S.sel=S.lifts[0]?.id||null;
+    if(v&&Array.isArray(v.lifts)){if(writing)return;S.lifts=legacy(norm(v.lifts),v);if(v.unit){S.unit=v.unit;$('fu').value=S.unit}if(v.bar!=null)S.bar=v.bar;if(S.sel!=='__sum'&&!S.lifts.find(l=>l.id===S.sel))S.sel='__sum';
       try{localStorage.setItem('strengthlog',JSON.stringify({...S,wu:'lb'}))}catch{}render()}
     else if(S.lifts.some(l=>!l.sample)){save();render()}else render()};
   docRef.onSnapshot(apply,()=>{});
