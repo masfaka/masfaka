@@ -321,7 +321,7 @@ function renderSum(){
     const st=(cls,v,t)=>`<span class="st ${cls}" title="${esc(t)}"><b>${n1(v)}</b><i></i></span>`;
     const lad=`<div class="lad">${pv?st('p',pv.v,'Previous max · '+fmt(pd(pv.d)))+'<span class="ln"></span>':'<span class="st e" title="No previous max yet"><b>—</b><i></i></span><span class="ln e"></span>'}${st('c',A.cur,'Current 100% · '+fmt(pd(A.last.d)))}<span class="ln d"></span>${st('n',nx.v,'Forecast · '+fmt(pd(nx.d)))}</div>`;
     const base=A.maxAt(GAIN_FROM)||A.prs[0].v,g=A.cur-base,gp=base?g/base*100:0;
-    const gain=g>0.001?`<span class="gain">+${n1(g)} ${u}</span><span class="sub2">+${Math.round(gp)}% from ${n1(base)}</span>`:`<span class="flat">No change yet</span><span class="sub2">from ${n1(base)} ${u}</span>`;
+    const gain=g>0.001?`<span class="gain">+${n1(g)} ${u}</span><span class="sub2">+${Math.round(gp)}% from ${n1(base)}</span>`:`<span class="flat">No Change</span><span class="sub2">from ${n1(base)} ${u}</span>`;
     return`<tr>${cc}${nm}
       <td>${lad}</td>
       <td>${gain}</td>
