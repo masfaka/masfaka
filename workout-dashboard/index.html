@@ -78,7 +78,11 @@ table.hist col.act{width:52px}table.hist td:last-child{text-align:center}
 .st i{width:14px;height:14px;border-radius:50%;box-sizing:border-box}
 .st.p i{background:var(--mute);border:3px solid var(--bg)}.st.c i{background:var(--blue)}.st.n i{background:var(--bg);border:2px solid var(--blue)}
 .ln{height:0;border-top:2px solid var(--mute);margin:0 -14px 6px}.ln.d{border-top:2px dashed var(--blue)}
-.gain{font-weight:700;color:var(--grn)}.flat{color:var(--mute)}
+.gain{font-weight:700;color:var(--grn)}
+.infow{position:relative;display:inline-block;vertical-align:1px}
+.info{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--mute);background:none;color:var(--mute);font:700 11px/1 Georgia,serif;font-style:italic;cursor:pointer;padding:0;margin-left:4px}
+.info:hover,.info[aria-expanded=true]{border-color:var(--blue);color:var(--blue)}
+.tip{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:220px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:500;line-height:1.4;text-align:left;padding:8px 10px;border-radius:8px;z-index:5;white-space:normal}.flat{color:var(--mute)}
 .sub2{display:block;font-size:12px;color:var(--mute)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:600px){table.pt th,table.hist th,table.pt td,table.hist td{padding:6px 4px}table.hist col.act{width:36px}table.hist{min-width:520px}table.sumt{min-width:640px}}
@@ -115,8 +119,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div id="sumView" hidden>
     <h2 class="finding" id="sumT">All Lifts</h2>
     <div class="kpis sumk" id="sumK"></div>
-    <div class="scroll"><table class="pt sumt"><thead><tr><th>Lift</th><th id="sH1">Max Ladder (lb)</th><th id="sH2">Gain Since Dec 3</th><th>Achieved</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
-    <p class="hint">Tap a lift to open its tab. The ladder runs from your previous max to your current 100% (solid) to the forecast next max (hollow). "Gain Since Dec 3" counts from your max on Dec 3, or from your first max if the lift was added later. "Achieved" is the day you set your current 100%.</p>
+    <div class="scroll"><table class="pt sumt"><thead><tr><th>Lift</th><th id="sH1">Max Ladder (lb)</th><th id="sH2">Total Gain <span class="infow"><button class="info" id="gainInfo" aria-label="About Total Gain" aria-expanded="false" aria-controls="gainTip">i</button><span class="tip" id="gainTip" role="tooltip" hidden>Gain since Dec 3, when this dashboard was created. Lifts added later count from their first logged max.</span></span></th><th>Achieved</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
+    <p class="hint">Tap a lift to open its tab. The ladder runs from your previous max to your current 100% (solid) to the forecast next max (hollow). "Total Gain" counts from Dec 3, when this dashboard was created (tap ⓘ for details). "Achieved" is the day you set your current 100%.</p>
   </div>
   <div id="liftA">
   <div class="logbox">
@@ -349,6 +353,9 @@ $('logf').addEventListener('submit',e=>{e.preventDefault();const lift=S.lifts.fi
   const w=parseFloat($('fw').value),r=parseInt($('fr').value,10);if(!(w>0)||!(r>0))return;
   const before=analyze(lift).cur;const inU=$('fu').value,wLb=inU==='kg'?w*LB:w;lift.entries.push({id:uid(),d:$('fd').value,w:Math.round(wLb*1000)/1000,r});
   const after=analyze(lift).cur;const conv=inU===S.unit?'':` (${n1(w)} ${inU} = ${n1(toU(wLb))} ${S.unit})`;flash(after>before?`New 100%: ${n1(after)} ${S.unit}${conv}. Forecast updated.`:`Set logged${conv}.`);$('fw').value='';commit()});
+{const ib=$('gainInfo'),tp=$('gainTip'),set=o=>{tp.hidden=!o;ib.setAttribute('aria-expanded',o)};
+  ib.addEventListener('click',e=>{e.stopPropagation();set(true)});ib.addEventListener('mouseenter',()=>set(true));ib.addEventListener('mouseleave',()=>set(false));
+  document.addEventListener('click',()=>set(false));document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)})}
 $('sumB').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){S.sel=b.dataset.go;commit();scrollTo(0,0)}});
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const lift=S.lifts.find(l=>l.id===S.sel);const i=lift.entries.findIndex(x=>x.id===b.dataset.del);if(i<0)return;
   lastDel={lift:lift.id,e:lift.entries.splice(i,1)[0]};flash('Set deleted.',true);commit()});
