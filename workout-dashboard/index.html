@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,9 +52,21 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
 .hbtn{border:1px solid rgba(255,255,255,.45);background:none;color:#fff;font:600 13px Barlow,sans-serif;border-radius:999px;min-height:34px;padding:0 14px;cursor:pointer}
 .hbtn:hover{background:rgba(255,255,255,.14)}.hbtn.arm{background:#fff;color:var(--red)}
+.tgrp{flex:none;display:flex;flex-direction:column;gap:2px;padding-left:6px;margin-left:3px;border-left:1px solid rgba(255,255,255,.25)}.tgrp:first-child{border:0;padding:0;margin:0}.tgrp>span{font:600 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.75;padding-left:4px}.tgrp>div{display:flex;gap:3px;flex:1;align-items:flex-end}
+.cat{display:inline-block;font:600 11px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--card);border-radius:999px;padding:2px 9px}
+table.pt td.catc{white-space:normal}
+.catc{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:16px;vertical-align:top;padding-top:12px!important;border-right:1px solid var(--line)}
+.fmeta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:-4px 0 12px}
+.jst{font-weight:600;color:var(--blue)}
+.tab[data-id]:not([data-id="__sum"]){position:relative;cursor:grab;touch-action:pan-x;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tab.dragging{opacity:.4}
+.tab.drop-b::before,.tab.drop-a::after{content:'';position:absolute;top:2px;bottom:0;width:4px;border-radius:2px;background:var(--yel)}.tab.drop-b::before{left:-4px}.tab.drop-a::after{right:-4px}
+.tgrp.drop-g>div{outline:2px dashed var(--yel);outline-offset:-2px;border-radius:8px 8px 0 0}
+.tgrp.empty{display:none}body.dragmode .tgrp.empty{display:flex}.tgrp.empty>div{min-width:72px;min-height:34px;border:2px dashed rgba(255,255,255,.4);border-bottom:0;border-radius:8px 8px 0 0}
+body.dragmode,body.dragmode *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 .tab.plus{font-size:20px;line-height:1;padding:4px 14px}.tab.plus[aria-expanded=true]{background:var(--bg);color:var(--ink)}
 .addp{background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:14px 16px;margin-bottom:14px}
-.addp form.log{background:none;padding:0;margin:0;grid-template-columns:minmax(0,420px) auto;justify-content:start}
+.addp form.log{background:none;padding:0;margin:0;grid-template-columns:minmax(0,320px) minmax(0,180px) auto;justify-content:start}
 @media(max-width:600px){.addp form.log{grid-template-columns:minmax(0,1fr)}}
 .logbox{max-width:720px;margin-bottom:8px}
 .wu{display:flex;gap:4px}.wu input{flex:1 1 auto}.wu select{flex:0 0 64px;width:64px;padding:6px}
@@ -91,7 +104,9 @@ table.hist col.act{width:52px}table.hist td:last-child{text-align:center}
 .tip{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:220px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:500;line-height:1.4;text-align:left;padding:8px 10px;border-radius:8px;z-index:5;white-space:normal}.flat{color:var(--mute)}
 .sub2{display:block;font-size:12px;color:var(--mute)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:600px){table.pt th,table.hist th,table.pt td,table.hist td{padding:6px 4px}table.hist col.act{width:36px}table.hist{min-width:520px}table.sumt{min-width:640px}}
+@media(max-width:600px){table.pt th,table.hist th,table.pt td,table.hist td{padding:6px 4px}table.hist col.act{width:36px}table.hist{min-width:520px}table.sumt{min-width:720px}}
+table.sumt col.cc{width:92px}
+@media(max-width:600px){table.sumt col.cc{width:72px}.catc{font-size:14px}}
 .seg.alt{background:var(--card)}.seg.alt button{color:var(--ink);padding:0 12px}.seg.alt button[aria-pressed=true]{background:var(--blue);color:#fff}
 label.inl{display:flex;align-items:center;gap:8px}label.inl input{width:84px}
 .pr{color:var(--pr);font-weight:600}
@@ -118,15 +133,16 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section class="band"><div class="wrap">
   <div class="addp" id="addPanel" hidden>
     <form class="log lift" id="liftf" aria-label="Add a Lift">
-      <label class="nm">Lift Name<input id="newLift" placeholder="e.g. Overhead Press" required autocomplete="off"></label>
+      <label class="nm">Lift Name<input id="newLift" placeholder="e.g. Thruster" required autocomplete="off"></label>
+      <label>Category<select id="newCat"></select></label>
       <div class="row"><button class="btn" type="submit">Add Lift</button><button class="btn ghost" type="button" id="addCancel">Cancel</button></div>
     </form>
   </div>
   <div id="sumView" hidden>
     <h2 class="finding" id="sumT">All Lifts</h2>
     <div class="kpis sumk" id="sumK"></div>
-    <div class="scroll"><table class="pt sumt"><thead><tr><th>Lift</th><th id="sH1">Max Ladder (lb)</th><th id="sH2">Total Gain <span class="infow"><button class="info" id="gainInfo" aria-label="About Total Gain" aria-expanded="false" aria-controls="gainTip">i</button><span class="tip" id="gainTip" role="tooltip" hidden>Gain since Dec 3, when this dashboard was created. Lifts added later count from their first logged max.</span></span></th><th>Achieved</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
-    <p class="hint">Tap a lift to open its tab. The ladder runs from your previous max to your current 100% (solid) to the forecast next max (hollow). "Total Gain" counts from Dec 3, when this dashboard was created (tap ⓘ for details). "Achieved" is the day you set your current 100%.</p>
+    <div class="scroll"><table class="pt sumt"><colgroup><col class="cc"><col><col><col><col><col></colgroup><thead><tr><th>Category</th><th>Lift</th><th id="sH1">Max Ladder (lb)</th><th id="sH2">Total Gain <span class="infow"><button class="info" id="gainInfo" aria-label="About Total Gain" aria-expanded="false" aria-controls="gainTip">i</button><span class="tip" id="gainTip" role="tooltip" hidden>Gain since Dec 3, when this dashboard was created. Lifts added later count from their first logged max.</span></span></th><th>Achieved</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
+    <p class="hint">Tap a lift to open its tab. The ladder runs from your previous max to your current 100% (solid) to the forecast next max (hollow). "Total Gain" counts from Dec 3, when this dashboard was created (tap ⓘ for details). "Achieved" is the day you set your current 100%. Drag a lift's tab to reorder it (press and hold first on a phone), or drop it in another category to move it there. With a keyboard, use Shift + ← / →.</p>
   </div>
   <div id="liftA">
   <div class="logbox">
@@ -141,6 +157,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div>
   <p class="hint" id="sampleNote" hidden>Sample data shown. Add your own lifts below, or clear the samples in “Your data”.</p>
   <div class="fhead"><span id="liftIcon"></span><h2 class="finding" id="finding"></h2></div>
+  <div class="fmeta" id="fmeta"></div>
   <div class="hero">
     <div>
       <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Lift History and Forecast"></svg></div>
@@ -191,10 +208,23 @@ const addD=(d,n)=>new Date(d.getTime()+n*DAY);
 const fmt=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const uid=()=>Math.random().toString(36).slice(2,9);
 
+// CrossFit-style categories, in display order, and the standard lifts within each
+const CATS=['Squat','Press','Pull','Clean and Jerk','Snatch'];
+const CANON=[['Back Squat','Squat'],['Front Squat','Squat'],['Overhead Squat','Squat'],
+  ['Strict Press','Press'],['Push Press','Press'],['Bench Press','Press'],
+  ['Deadlift','Pull'],['Romanian Deadlift','Pull'],['Hip Thrust','Pull'],
+  ['Power Clean','Clean and Jerk'],['Hang Power Clean','Clean and Jerk'],['Squat Clean','Clean and Jerk'],['Jerk','Clean and Jerk'],['Clean & Jerk','Clean and Jerk'],
+  ['Squat Snatch','Snatch'],['Power Snatch','Snatch']];
+const catFor=n=>{const c=CANON.find(x=>x[0].toLowerCase()===n.toLowerCase());if(c)return c[1];n=n.toLowerCase();const has=(...w)=>w.some(x=>n.includes(x));
+  return has('snatch')?'Snatch':has('clean','jerk')?'Clean and Jerk':has('squat','lunge','step')?'Squat':has('press','bench','dip','push')?'Press':'Pull'};
+const isJerk=l=>/jerk/i.test(l?.name||'');
+const JS={push:'Push Jerk',split:'Split Jerk'};
+// tab order = category order, then the order you dragged lifts into (array order)
+const ordered=()=>S.lifts.map((l,i)=>({l,i})).sort((a,b)=>CATS.indexOf(cat(a.l))-CATS.indexOf(cat(b.l))||a.i-b.i).map(x=>x.l);
+const cat=l=>CATS.includes(l.cat)?l.cat:catFor(l.name);
 function defaults(){
   const d=iso(TODAY);
-  return [['Back Squat',100],['Front Squat',85],['Deadlift',85],['Power Clean / Hang Power Clean',72],['Clean & Jerk',61],['Hip Thrust',135],['RDL',95]]
-    .map(([name,w])=>({id:uid(),name,entries:[{id:uid(),d,w,r:1}]}));
+  return CANON.map(([name,cat])=>({id:uid(),name,cat,entries:[]}));
 }
 
 let S={unit:'lb',bar:35,lifts:defaults(),sel:null,base:'now'};
@@ -253,7 +283,7 @@ const POSE={
 };
 const poseFor=n=>{n=n.toLowerCase();const has=(...w)=>w.some(x=>n.includes(x));
   return has('front squat')?'frontSquat':has('overhead squat','snatch')?'snatch':has('lunge','split squat','step up','step-up')?'lunge':has('squat')?'backSquat':
-  has('rdl','romanian','stiff','good morning')?'rdl':has('deadlift','dead lift')?'deadlift':has('jerk','push press')?'jerk':has('clean')?'clean':
+  has('rdl','romanian','stiff','good morning')?'rdl':has('deadlift','dead lift')?'deadlift':has('clean & jerk','clean and jerk')?'jerk':has('clean')?'clean':has('jerk','push press')?'jerk':
   has('thrust','bridge')?'hipThrust':has('bench')?'bench':has('press','ohp')?'ohp':has('row')?'row':has('curl')?'curl':has('pull','chin')?'pullup':null};
 function icon(name,sz){const k=poseFor(name),P=POSE[k],pt=a=>a.join(',');
   let g='<line class="gr" x1="4" y1="44.5" x2="44" y2="44.5"/>';
@@ -271,7 +301,10 @@ function icon(name,sz){const k=poseFor(name),P=POSE[k],pt=a=>a.join(',');
 const GAIN_FROM='2026-12-03';
 function renderSum(){
   const u=S.unit,ago=d=>{const n=Math.round((TODAY-pd(d))/DAY);return n<=0?'today':n===1?'yesterday':n+' days ago'},inD=d=>{const n=Math.round((pd(d)-TODAY)/DAY);return n<=0?'due now':'in '+n+' days'};
-  const rows=S.lifts.map(l=>({l,A:analyze(l)}));
+  const rows=ordered().map(l=>({l,A:analyze(l)}));
+  const cnt={};for(const r of rows)cnt[cat(r.l)]=(cnt[cat(r.l)]||0)+1;const seen=new Set();
+  const catCell=l=>{const c=cat(l);if(seen.has(c))return'';seen.add(c);return`<td class="catc" rowspan="${cnt[c]}">${esc(c)}</td>`};
+  const jtag=l=>isJerk(l)?`<span class="sub2">${l.style?esc(JS[l.style]):'Jerk style not set'}</span>`:'';
   $('sH1').textContent=`Max Ladder (${u})`;
   $('sumT').textContent=`All Lifts · ${S.lifts.length} Tracked`;
   const withPr=rows.filter(r=>r.A.prs.length);
@@ -282,17 +315,18 @@ function renderSum(){
     <div class="kpi"><div class="lab">Maxes Logged (30 Days)</div><div class="big">${recent}</div><div class="note">across ${withPr.length} lifts with a logged max</div></div>
     <div class="kpi next"><div class="lab">Next Expected 100%</div><div class="big">${soon?n1(soon.A.proj[0].v)+`<small>${u}</small>`:'—'}</div><div class="note">${soon?esc(soon.l.name)+', '+inD(soon.A.proj[0].d):'Log a max to see a forecast'}</div></div>`;
   $('sumB').innerHTML=rows.map(({l,A})=>{const lastE=A.es[A.es.length-1];
-    if(!A.prs.length)return`<tr><td><span class="lname">${icon(l.name,40)}<button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></span></td><td>—</td><td colspan="3" class="hint">No sets yet: open the tab to log your first set.</td></tr>`;
+    const cc=catCell(l),nm=`<td><span class="lname">${icon(l.name,40)}<span><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button>${jtag(l)}</span></span></td>`;
+    if(!A.prs.length)return`<tr>${cc}${nm}<td class="flat">--</td><td class="flat">--</td><td class="flat">--</td><td class="flat">--</td></tr>`;
     const nx=A.proj[0],pv=A.prs.length>1?A.prs[A.prs.length-2]:null;
     const st=(cls,v,t)=>`<span class="st ${cls}" title="${esc(t)}"><b>${n1(v)}</b><i></i></span>`;
     const lad=`<div class="lad">${pv?st('p',pv.v,'Previous max · '+fmt(pd(pv.d)))+'<span class="ln"></span>':'<span class="st e" title="No previous max yet"><b>—</b><i></i></span><span class="ln e"></span>'}${st('c',A.cur,'Current 100% · '+fmt(pd(A.last.d)))}<span class="ln d"></span>${st('n',nx.v,'Forecast · '+fmt(pd(nx.d)))}</div>`;
     const base=A.maxAt(GAIN_FROM)||A.prs[0].v,g=A.cur-base,gp=base?g/base*100:0;
     const gain=g>0.001?`<span class="gain">+${n1(g)} ${u}</span><span class="sub2">+${Math.round(gp)}% from ${n1(base)}</span>`:`<span class="flat">No change yet</span><span class="sub2">from ${n1(base)} ${u}</span>`;
-    return`<tr><td><span class="lname">${icon(l.name,40)}<button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></span></td>
+    return`<tr>${cc}${nm}
       <td>${lad}</td>
       <td>${gain}</td>
       <td>${esc(fmt(pd(A.last.d)))}<span class="sub2">${ago(A.last.d)}</span></td>
-      <td>${esc(fmt(pd(nx.d)))}<span class="sub2">${inD(nx.d)}</span></td></tr>`}).join('')||'<tr><td colspan="5" class="hint">No lifts yet — tap + to add one.</td></tr>';
+      <td>${esc(fmt(pd(nx.d)))}<span class="sub2">${inD(nx.d)}</span></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No lifts yet — tap + to add one.</td></tr>';
 }
 function render(){
   const lift=S.lifts.find(l=>l.id===S.sel),A=analyze(lift),u=S.unit;
@@ -301,27 +335,29 @@ function render(){
   if(document.activeElement!==$('bar'))$('bar').value=n1(toU(S.bar??35));
   $('barL').textContent=`Bar (${u})`;$('thT').textContent=`Total (${u})`;$('thS').textContent=`Side (${u})`;$('thW').textContent=`Weight (${u})`;$('thE').textContent=`Est. 100% (${u})`;
   $('pctH').textContent=`Totals rounded to what you can load with ${PL[u].join(', ')} ${u} plates on a ${n1(toU(S.bar??35))} ${u} bar.`;
-  $('tabs').innerHTML=`<button class="tab" role="tab" data-id="__sum" aria-selected="${S.sel==='__sum'}">Summary</button>`+S.lifts.map(l=>`<button class="tab" role="tab" data-id="${esc(l.id)}" aria-selected="${l.id===S.sel}">${esc(l.name)}</button>`).join('')+`<button class="tab plus" id="plus" aria-label="Add a Lift" aria-expanded="${!$('addPanel').hidden}" aria-controls="addPanel">+</button>`;
+  $('tabs').innerHTML=`<div class="tgrp" role="presentation"><span>&nbsp;</span><div role="presentation"><button class="tab" role="tab" data-id="__sum" aria-selected="${S.sel==='__sum'}">Summary</button></div></div>`+CATS.map(c=>{const ls=ordered().filter(l=>cat(l)===c);return`<div class="tgrp${ls.length?'':' empty'}" role="presentation" data-cat="${esc(c)}"><span>${esc(c)}</span><div role="presentation">${ls.map(l=>`<button class="tab" role="tab" data-id="${esc(l.id)}" aria-selected="${l.id===S.sel}" title="Drag to reorder">${esc(l.name)}</button>`).join('')}</div></div>`}).join('')+`<div class="tgrp" role="presentation"><span>&nbsp;</span><div role="presentation"><button class="tab plus" id="plus" aria-label="Add a Lift" aria-expanded="${!$('addPanel').hidden}" aria-controls="addPanel">+</button></div></div>`;
   $('sampleNote').hidden=!S.lifts.some(l=>l.sample);
   const sum=S.sel==='__sum';$('sumView').hidden=!sum;$('liftA').hidden=sum;$('liftB').hidden=sum;$('delLift').hidden=sum;
   $('json').value=JSON.stringify({unit:S.unit,wu:'lb',bar:S.bar,lifts:S.lifts},null,1);
-  $('store').textContent=docRef?'Saved to your account: it follows you to any device where you open this page.':'Saved in this browser only.';
+  $('store').textContent=docRef?'Saved to your account: It follows you to any device where you open this page.':'Saved in this browser only.';
   if(sum)return renderSum();
   const name=lift?esc(lift.name):'Add a lift';$('liftIcon').innerHTML=lift?icon(lift.name,56):'';
+  const jt=lift&&isJerk(lift)&&lift.style?` <span class="jst">(${esc(JS[lift.style])})</span>`:'';
+  $('fmeta').innerHTML=lift?`<span class="cat">${esc(cat(lift))}</span>`+(isJerk(lift)?`<span class="hint">Jerk Style</span><div class="seg alt" role="group" aria-label="Jerk Style"><button data-js="push" aria-pressed="${lift.style==='push'}">Push</button><button data-js="split" aria-pressed="${lift.style==='split'}">Split</button></div>`:''):'';
   if(!lift||!A.prs.length){
-    $('finding').innerHTML=lift?`${name}: log your first set to see your 100%`:'Add a lift to start';
+    $('finding').innerHTML=lift?`${name}: Log your first set to see your 100%`:'Add a lift to start';
     $('kpis').innerHTML='';$('pct').innerHTML='';
   }else{
     const nx=A.proj[0];const days=Math.round((pd(nx.d)-TODAY)/DAY);
-    $('finding').innerHTML=A.overdue?`${name}: you're due a new 100% — try ${n1(nx.v)} ${u} now`:`${name}: next 100% of ${n1(nx.v)} ${u} expected around ${fmt(pd(nx.d))}`;
+    $('finding').innerHTML=A.overdue?`${name}: You're due a new 100% — try ${n1(nx.v)} ${u}${jt} now`:`${name}: Next 100% of ${n1(nx.v)} ${u}${jt} expected around ${fmt(pd(nx.d))}`;
     const ago=Math.round((TODAY-pd(A.last.d))/DAY);
     $('kpis').innerHTML=`
-      <div class="kpi"><div class="lab">Current 100%</div><div class="big">${n1(A.cur)}<small>${u}</small></div>
+      <div class="kpi"><div class="lab">Current 100%${isJerk(lift)?' · '+(lift.style?esc(JS[lift.style]):'Jerk Style Not Set'):''}</div><div class="big">${n1(A.cur)}<small>${u}</small></div>
         <div class="note">Set ${fmt(pd(A.last.d))} (${ago?ago+' days ago':'today'}) with ${A.last.e.r===1?'a single':A.last.e.r+' reps at '+n1(A.last.e.w)+' '+u}</div></div>
       <div class="kpi next"><div class="lab">Next 100% Forecast</div><div class="big">${n1(nx.v)}<small>${u}</small></div>
         <div class="note">${A.overdue?'Due Now — Past Your Usual Gap':days===0?'Today':'Around '+fmt(pd(nx.d))+', in '+days+' days'}</div></div>
       <div class="kpi"><div class="lab">Your Pace</div><div class="big">+${n1(A.step)}<small>${u}</small></div>
-        <div class="note">${A.n>1?`every ~${A.gap} days, from your last ${Math.min(A.n,6)} records${A.stalled?`, slowed by ${A.since} days without a new max`:''}${A.enough?'':'. Log more maxes to sharpen this.'}`:A.stalled?`every ~${A.gap} days: no new max for ${A.since} days.`:`every ~2 weeks: a starting guess until you log a second max.`}</div></div>`;
+        <div class="note">${A.n>1?`every ~${A.gap} days, from your last ${Math.min(A.n,6)} records${A.stalled?`, slowed by ${A.since} days without a new max`:''}${A.enough?'':'. Log more maxes to sharpen this.'}`:A.stalled?`every ~${A.gap} days: No new max for ${A.since} days.`:`every ~2 weeks: A starting guess until you log a second max.`}</div></div>`;
     const nextMax=nx.v;
     const base=S.base==='next'?nextMax:A.cur,bar=toU(+S.bar||0),ps=u==='kg'?1.25:2.5;
     $('pctT').textContent=`Working Percentages · 100% = ${n1(base)} ${u}`;
@@ -376,15 +412,46 @@ function save(){
   if(!docRef)return;
   clearTimeout(saveT);saveT=setTimeout(async()=>{if(writing){save();return}writing=true;try{await docRef.set({unit:S.unit,wu:'lb',bar:S.bar,lifts:S.lifts,updated:Date.now()})}catch{flash('Could not save to your account — kept in this browser.')}writing=false},600);
 }
-const norm=ls=>ls.map(l=>({id:String(l.id||uid()),name:String(l.name||'Lift'),...(l.sample?{sample:true}:{}),entries:(l.entries||[]).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.d)&&+e.w>0).map(e=>({id:String(e.id||uid()),d:e.d,w:+e.w,r:Math.max(1,parseInt(e.r,10)||1)}))}));
+const norm=ls=>ls.map(l=>({id:String(l.id||uid()),name:String(l.name||'Lift'),cat:CATS.includes(l.cat)?l.cat:catFor(String(l.name||'')),...(l.style==='push'||l.style==='split'?{style:l.style}:{}),...(l.sample?{sample:true}:{}),entries:(l.entries||[]).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.d)&&+e.w>0).map(e=>({id:String(e.id||uid()),d:e.d,w:+e.w,r:Math.max(1,parseInt(e.r,10)||1)}))}));
 function commit(){render();save()}
 function flash(t,undo){$('toast').innerHTML=esc(t)+(undo?' <button class="btn x" id="undo">Undo</button>':'');}
 
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;if(b.id==='plus'){openAdd($('addPanel').hidden);return}S.sel=b.dataset.id;commit()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b||Date.now()-dragEnd<400)return;if(b.id==='plus'){openAdd($('addPanel').hidden);return}S.sel=b.dataset.id;commit()});
+// Drag tabs to reorder: mouse drags straight away; on touch, press and hold a tab, then drag
+const tabsEl=$('tabs');let drag=null,dragEnd=0;
+const clearMarks=()=>tabsEl.querySelectorAll('.drop-b,.drop-a,.drop-g').forEach(e=>e.classList.remove('drop-b','drop-a','drop-g'));
+function dropAt(x,y){const el=document.elementFromPoint(x,y);if(!el||!tabsEl.contains(el))return null;
+  const t=el.closest('.tab[data-id]');if(t&&t.dataset.id!=='__sum'){const r=t.getBoundingClientRect();return{t,after:x>r.left+r.width/2,cat:t.closest('.tgrp').dataset.cat}}
+  const g=el.closest('.tgrp[data-cat]');return g?{g,cat:g.dataset.cat}:null}
+function dStart(){drag.on=true;drag.el.classList.add('dragging');document.body.classList.add('dragmode')}
+function dDown(t,x,y,touch){if(!t||t.dataset.id==='__sum')return;drag={id:t.dataset.id,el:t,x,y,on:false,touch};
+  if(touch)drag.timer=setTimeout(()=>{if(drag&&!drag.on){dStart();navigator.vibrate?.(15)}},350)}
+function dMove(x,y){if(!drag)return false;
+  if(!drag.on){if(Math.hypot(x-drag.x,y-drag.y)<6)return false;if(drag.touch){clearTimeout(drag.timer);drag=null;return false}dStart()}
+  const r=tabsEl.getBoundingClientRect();if(x<r.left+40)tabsEl.scrollLeft-=12;else if(x>r.right-40)tabsEl.scrollLeft+=12;
+  clearMarks();const d=dropAt(x,y);drag.drop=d;if(d?.t&&d.t!==drag.el)d.t.classList.add(d.after?'drop-a':'drop-b');else if(d?.g)d.g.classList.add('drop-g');return true}
+function dUp(){if(!drag)return;clearTimeout(drag.timer);const d=drag;drag=null;clearMarks();d.el.classList.remove('dragging');document.body.classList.remove('dragmode');
+  if(!d.on)return;dragEnd=Date.now();const dp=d.drop,lift=S.lifts.find(l=>l.id===d.id);if(!dp||!lift||dp.t===d.el)return;
+  const ord=ordered().filter(l=>l!==lift);let i;
+  if(dp.t){i=ord.findIndex(l=>l.id===dp.t.dataset.id)+(dp.after?1:0)}else{const inC=ord.filter(l=>cat(l)===dp.cat);i=inC.length?ord.indexOf(inC[inC.length-1])+1:ord.length}
+  const moved=cat(lift)!==dp.cat;lift.cat=dp.cat;ord.splice(i,0,lift);S.lifts=ord;flash(moved?`Moved ${lift.name} to ${dp.cat}.`:`Moved ${lift.name}.`);commit()}
+tabsEl.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button>0)return;dDown(e.target.closest('.tab[data-id]'),e.clientX,e.clientY,false)});
+addEventListener('pointermove',e=>{if(e.pointerType!=='touch')dMove(e.clientX,e.clientY)});
+addEventListener('pointerup',e=>{if(e.pointerType!=='touch')dUp()});
+tabsEl.addEventListener('touchstart',e=>{if(e.touches.length===1)dDown(e.target.closest('.tab[data-id]'),e.touches[0].clientX,e.touches[0].clientY,true)},{passive:true});
+addEventListener('touchmove',e=>{if(!drag)return;const t=e.touches[0];if(drag.on)e.preventDefault();dMove(t.clientX,t.clientY)},{passive:false});
+addEventListener('touchend',dUp);addEventListener('touchcancel',dUp);
+tabsEl.addEventListener('contextmenu',e=>{if(e.target.closest('.tab[data-id]'))e.preventDefault()});
+tabsEl.addEventListener('dragstart',e=>e.preventDefault());
 function openAdd(on){$('addPanel').hidden=!on;$('plus')?.setAttribute('aria-expanded',on);if(on)$('newLift').focus()}
+$('newCat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+$('newLift').addEventListener('input',()=>{const v=$('newLift').value.trim();if(v)$('newCat').value=catFor(v)});
 $('addCancel').onclick=()=>{openAdd(false);$('plus')?.focus()};
 $('addPanel').addEventListener('keydown',e=>{if(e.key==='Escape')$('addCancel').click()});
-$('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ids=['__sum',...S.lifts.map(l=>l.id)],i=ids.indexOf(S.sel),n=ids.length;S.sel=ids[(i+(e.key==='ArrowRight'?1:n-1))%n];commit();document.querySelector('.tab[aria-selected=true]')?.focus()});
+$('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  if(e.shiftKey&&S.sel!=='__sum'){e.preventDefault();const ord=ordered(),i=ord.findIndex(l=>l.id===S.sel);if(i<0)return;const lift=ord[i],r=e.key==='ArrowRight',j=i+(r?1:-1);
+    if(j>=0&&j<ord.length&&cat(ord[j])===cat(lift))[ord[i],ord[j]]=[ord[j],ord[i]];else{const nc=CATS[CATS.indexOf(cat(lift))+(r?1:-1)];if(!nc)return;lift.cat=nc;flash(`Moved ${lift.name} to ${nc}.`)}
+    S.lifts=ord;commit();document.querySelector('.tab[aria-selected=true]')?.focus();return}const ids=['__sum',...ordered().map(l=>l.id)],i=ids.indexOf(S.sel),n=ids.length;S.sel=ids[(i+(e.key==='ArrowRight'?1:n-1))%n];commit();document.querySelector('.tab[aria-selected=true]')?.focus()});
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.unit=b.dataset.u;$('fu').value=S.unit;commit()});
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{S.base=b.dataset.b;commit()});
 $('bar').addEventListener('input',()=>{const v=parseFloat($('bar').value);if(v>=0){S.bar=Math.round(fromU(v)*1000)/1000;commit()}});
@@ -396,17 +463,18 @@ $('logf').addEventListener('submit',e=>{e.preventDefault();const lift=S.lifts.fi
 {const ib=$('gainInfo'),tp=$('gainTip'),set=o=>{tp.hidden=!o;ib.setAttribute('aria-expanded',o)};
   ib.addEventListener('click',e=>{e.stopPropagation();set(true)});ib.addEventListener('mouseenter',()=>set(true));ib.addEventListener('mouseleave',()=>set(false));
   document.addEventListener('click',()=>set(false));document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)})}
+$('fmeta').addEventListener('click',e=>{const b=e.target.closest('[data-js]');if(!b)return;const lift=S.lifts.find(l=>l.id===S.sel);if(!lift)return;lift.style=lift.style===b.dataset.js?undefined:b.dataset.js;if(!lift.style)delete lift.style;commit()});
 $('sumB').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){S.sel=b.dataset.go;commit();scrollTo(0,0)}});
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const lift=S.lifts.find(l=>l.id===S.sel);const i=lift.entries.findIndex(x=>x.id===b.dataset.del);if(i<0)return;
   lastDel={lift:lift.id,e:lift.entries.splice(i,1)[0]};flash('Set deleted.',true);commit()});
 $('toast').addEventListener('click',e=>{if(e.target.id!=='undo'||!lastDel)return;S.lifts.find(l=>l.id===lastDel.lift)?.entries.push(lastDel.e);lastDel=null;flash('Restored.');commit()});
 $('liftf').addEventListener('submit',e=>{e.preventDefault();const n=$('newLift').value.trim();if(!n)return;
-  const l={id:uid(),name:n,entries:[]};S.lifts.push(l);S.sel=l.id;$('liftf').reset();openAdd(false);flash(`Added ${n}. Log your first set above.`);commit();$('fw').focus()});
+  const l={id:uid(),name:n,cat:CATS.includes($('newCat').value)?$('newCat').value:catFor(n),entries:[]};S.lifts.push(l);S.sel=l.id;$('liftf').reset();openAdd(false);flash(`Added ${n}. Log your first set above.`);commit();$('fw').focus()});
 let delArm=0;
 $('delLift').onclick=()=>{const lift=S.lifts.find(l=>l.id===S.sel);if(!lift)return;
   if(Date.now()-delArm>3000){delArm=Date.now();$('delLift').textContent=`Tap Again to Delete ${lift.name}`;$('delLift').classList.add('arm');setTimeout(()=>{$('delLift').textContent='Delete Lift';$('delLift').classList.remove('arm')},3000);return}
   S.lifts=S.lifts.filter(l=>l!==lift);S.sel='__sum';delArm=0;$('delLift').textContent='Delete Lift';$('delLift').classList.remove('arm');flash(`Deleted ${lift.name}.`);commit()};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);flash('Copied.')}catch{$('json').select();flash('Select-all done: copy with your keyboard.')}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);flash('Copied.')}catch{$('json').select();flash('Select-all done: Copy with your keyboard.')}};
 $('load').onclick=()=>{try{const d=JSON.parse($('json').value);if(!Array.isArray(d.lifts))throw 0;
   S.lifts=legacy(norm(d.lifts),d);
   if(d.unit==='lb'||d.unit==='kg')S.unit=d.unit;S.sel='__sum';flash('Data loaded.');commit()}catch{flash('That text is not valid data — check the format.')}};
@@ -427,3 +495,5 @@ render();
 </script>
 </body>
 </html>
+
+</body></html>
