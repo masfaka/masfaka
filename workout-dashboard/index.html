@@ -72,7 +72,14 @@ table.pt td,table.hist td{text-align:left;padding:7px 10px;white-space:normal}
 table.hist col.act{width:52px}table.hist td:last-child{text-align:center}
 .scroll{position:relative}.sumk{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
 .sumt .go{all:unset;white-space:normal;cursor:pointer;font-weight:700;color:var(--ink);border-bottom:2px solid var(--line)}.sumt .go:hover{border-color:var(--blue)}.sumt .go:focus-visible{outline:3px solid var(--yel)}
-.mb{height:6px;background:var(--line);border-radius:3px;margin-top:4px;max-width:160px}.mb i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.sumt col.w2{width:32%}
+.lad{display:flex;align-items:flex-end;max-width:300px;padding-right:6px}
+.st{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);flex:none}
+.st b{font-weight:600}.st.c b{color:var(--ink);font-size:15px;font-weight:700}.st.n b{color:var(--blue)}
+.st i{width:14px;height:14px;border-radius:50%;box-sizing:border-box}
+.st.p i{background:var(--mute);border:3px solid var(--bg)}.st.c i{background:var(--blue)}.st.n i{background:var(--bg);border:2px solid var(--blue)}
+.ln{flex:1 1 auto;min-width:18px;height:0;border-top:2px solid var(--mute);margin:0 4px 6px}.ln.d{border-top:2px dashed var(--blue)}
+.gain{font-weight:700;color:var(--grn)}.flat{color:var(--mute)}
 .sub2{display:block;font-size:12px;color:var(--mute)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:600px){table.pt th,table.hist th,table.pt td,table.hist td{padding:6px 4px}table.hist col.act{width:36px}table.hist{min-width:520px}table.sumt{min-width:640px}}
@@ -109,8 +116,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div id="sumView" hidden>
     <h2 class="finding" id="sumT">All Lifts</h2>
     <div class="kpis sumk" id="sumK"></div>
-    <div class="scroll"><table class="pt sumt"><thead><tr><th>Lift</th><th id="sH1">100% (lb)</th><th>Achieved</th><th id="sH2">Next 100% (lb)</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
-    <p class="hint">Tap a lift to open its tab. "Achieved" is the day you set your current 100%. Each blue bar compares that lift's 100% to your heaviest lift, which fills the bar.</p>
+    <div class="scroll"><table class="pt sumt"><colgroup><col><col class="w2"><col><col><col></colgroup><thead><tr><th>Lift</th><th id="sH1">Max Ladder (lb)</th><th id="sH2">Gain Since Dec 3</th><th>Achieved</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
+    <p class="hint">Tap a lift to open its tab. The ladder runs from your previous max to your current 100% (solid) to the forecast next max (hollow). "Gain Since Dec 3" counts from your max on Dec 3, or from your first max if the lift was added later. "Achieved" is the day you set your current 100%.</p>
   </div>
   <div id="liftA">
   <div class="logbox">
@@ -218,11 +225,11 @@ function analyze(lift){
   return{es,prs,maxAt,cur,last,gap,step,proj,overdue,enough,stalled,since,n:prs.length};
 }
 
+const GAIN_FROM='2026-12-03';
 function renderSum(){
   const u=S.unit,ago=d=>{const n=Math.round((TODAY-pd(d))/DAY);return n<=0?'today':n===1?'yesterday':n+' days ago'},inD=d=>{const n=Math.round((pd(d)-TODAY)/DAY);return n<=0?'due now':'in '+n+' days'};
   const rows=S.lifts.map(l=>({l,A:analyze(l)}));
-  const top=Math.max(1,...rows.map(r=>r.A.cur||0));
-  $('sH1').textContent=`100% (${u})`;$('sH2').textContent=`Next 100% (${u})`;
+  $('sH1').textContent=`Max Ladder (${u})`;
   $('sumT').textContent=`All Lifts · ${S.lifts.length} Tracked`;
   const withPr=rows.filter(r=>r.A.prs.length);
   const recent=withPr.reduce((n,r)=>n+r.A.prs.filter(p=>(TODAY-pd(p.d))/DAY<=30).length,0);
@@ -233,12 +240,16 @@ function renderSum(){
     <div class="kpi next"><div class="lab">Next Expected 100%</div><div class="big">${soon?n1(soon.A.proj[0].v)+`<small>${u}</small>`:'—'}</div><div class="note">${soon?esc(soon.l.name)+', '+inD(soon.A.proj[0].d):'Log a max to see a forecast'}</div></div>`;
   $('sumB').innerHTML=rows.map(({l,A})=>{const lastE=A.es[A.es.length-1];
     if(!A.prs.length)return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td><td>—</td><td colspan="3" class="hint">No sets yet: open the tab to log your first set.</td></tr>`;
-    const nx=A.proj[0];
+    const nx=A.proj[0],pv=A.prs.length>1?A.prs[A.prs.length-2]:null;
+    const st=(cls,v,t)=>`<span class="st ${cls}" title="${esc(t)}"><b>${n1(v)}</b><i></i></span>`;
+    const lad=`<div class="lad">${pv?st('p',pv.v,'Previous max · '+fmt(pd(pv.d)))+'<span class="ln"></span>':''}${st('c',A.cur,'Current 100% · '+fmt(pd(A.last.d)))}<span class="ln d"></span>${st('n',nx.v,'Forecast · '+fmt(pd(nx.d)))}</div>`;
+    const base=A.maxAt(GAIN_FROM)||A.prs[0].v,g=A.cur-base,gp=base?g/base*100:0;
+    const gain=g>0.001?`<span class="gain">+${n1(g)} ${u}</span><span class="sub2">+${Math.round(gp)}% from ${n1(base)}</span>`:`<span class="flat">No change yet</span><span class="sub2">from ${n1(base)} ${u}</span>`;
     return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td>
-      <td>${n1(A.cur)}<div class="mb"><i style="width:${(A.cur/top*100).toFixed(1)}%"></i></div></td>
+      <td>${lad}</td>
+      <td>${gain}</td>
       <td>${esc(fmt(pd(A.last.d)))}<span class="sub2">${ago(A.last.d)}</span></td>
-      <td>${n1(nx.v)}</td>
-      <td>${esc(fmt(pd(nx.d)))}<span class="sub2">${inD(nx.d)}</span></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No lifts yet — tap + to add one.</td></tr>';
+      <td>${esc(fmt(pd(nx.d)))}<span class="sub2">${inD(nx.d)}</span></td></tr>`}).join('')||'<tr><td colspan="5" class="hint">No lifts yet — tap + to add one.</td></tr>';
 }
 function render(){
   const lift=S.lifts.find(l=>l.id===S.sel),A=analyze(lift),u=S.unit;
