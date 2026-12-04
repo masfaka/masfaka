@@ -91,7 +91,8 @@ table.hist col.act{width:52px}table.hist td:last-child{text-align:center}
 .pic .hd{fill:var(--ink)}.pic .gr{stroke:var(--line);stroke-width:2;stroke-linecap:round}
 .pic .pl{fill:var(--blue)}.pic .hub{fill:var(--card)}.pic .bn{fill:var(--mute);opacity:.5}
 .sumt .go{all:unset;white-space:normal;cursor:pointer;font-weight:700;color:var(--ink);border-bottom:2px solid var(--line)}.sumt .go:hover{border-color:var(--blue)}.sumt .go:focus-visible{outline:3px solid var(--yel)}
-.lad{display:grid;grid-template-columns:40px minmax(10px,1fr) 40px minmax(10px,1fr) 40px;align-items:end;width:100%}
+.lad{display:grid;grid-template-columns:40px minmax(8px,1fr) 40px minmax(8px,1fr) 40px minmax(8px,1fr) 40px minmax(8px,1fr) 40px;align-items:end;width:100%}.st.n.f2 i,.st.n.f2 b{opacity:.75}.st.n.f3 i,.st.n.f3 b{opacity:.55}
+.nx3{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.3);font-size:13px}.nx3 b{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:17px}.nx3 span{opacity:.85}
 .st{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);white-space:nowrap;position:relative;z-index:1}
 .st b{font-weight:600}.st.c b{color:var(--ink);font-size:15px;font-weight:700}.st.n b{color:var(--blue)}
 .st i{width:14px;height:14px;border-radius:50%;box-sizing:border-box}
@@ -104,7 +105,7 @@ table.hist col.act{width:52px}table.hist td:last-child{text-align:center}
 .tip{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:220px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:500;line-height:1.4;text-align:left;padding:8px 10px;border-radius:8px;z-index:5;white-space:normal}.flat{color:var(--mute)}
 .sub2{display:block;font-size:12px;color:var(--mute)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:600px){table.pt th,table.hist th,table.pt td,table.hist td{padding:6px 4px}table.hist col.act{width:36px}table.hist{min-width:520px}table.sumt{min-width:720px}}
+@media(max-width:600px){table.pt th,table.hist th,table.pt td,table.hist td{padding:6px 4px}table.hist col.act{width:36px}table.hist{min-width:520px}table.sumt{min-width:800px}}
 table.sumt col.cc{width:92px}table.sumt col.ln{width:220px}table.sumt col.sm{width:128px}
 @media(max-width:600px){table.sumt col.cc{width:72px}table.sumt col.ln{width:170px}table.sumt col.sm{width:100px}.catc{font-size:14px}}
 .seg.alt{background:var(--card)}.seg.alt button{color:var(--ink);padding:0 12px}.seg.alt button[aria-pressed=true]{background:var(--blue);color:#fff}
@@ -142,7 +143,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <h2 class="finding" id="sumT">All Lifts</h2>
     <div class="kpis sumk" id="sumK"></div>
     <div class="scroll"><table class="pt sumt"><colgroup><col class="cc"><col class="ln"><col><col class="sm"><col class="sm"><col class="sm"></colgroup><thead><tr><th>Category</th><th>Lift</th><th id="sH1">Max Ladder (lb)</th><th id="sH2">Total Gain <span class="infow"><button class="info" id="gainInfo" aria-label="About Total Gain" aria-expanded="false" aria-controls="gainTip">i</button><span class="tip" id="gainTip" role="tooltip" hidden>Gain since Dec 3, when this dashboard was created. Lifts added later count from their first logged max.</span></span></th><th>Achieved</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
-    <p class="hint">Tap a lift to open its tab. The ladder runs from your previous max to your current 100% (solid) to the forecast next max (hollow). "Total Gain" counts from Dec 3, when this dashboard was created (tap ⓘ for details). "Achieved" is the day you set your current 100%. Drag a lift's tab to reorder it (press and hold first on a phone), or drop it in another category to move it there. With a keyboard, use Shift + ← / →.</p>
+    <p class="hint">Tap a lift to open its tab. The ladder runs from your previous max to your current 100% (solid) to your next 3 forecast maxes (hollow). "Total Gain" counts from Dec 3, when this dashboard was created (tap ⓘ for details). "Achieved" is the day you set your current 100%. Drag a lift's tab to reorder it (press and hold first on a phone), or drop it in another category to move it there. With a keyboard, use Shift + ← / →.</p>
   </div>
   <div id="liftA">
   <div class="logbox">
@@ -260,7 +261,7 @@ function analyze(lift){
   const h=inc()/2,step=incs.length?Math.max(h,Math.round(incs.reduce((a,b)=>a+b)/incs.length/h)*h):inc();
   let nd=addD(pd(last.d),gap);const overdue=nd<TODAY;if(overdue)nd=TODAY;
   const proj=[];let v=Math.round((cur+step)/h)*h;
-  for(let d=nd,i=0;d<=addD(TODAY,56)&&i<12;d=addD(d,gap),i++){proj.push({d:iso(d),v});v+=step}
+  for(let d=nd,i=0;(d<=addD(TODAY,56)||i<3)&&i<12;d=addD(d,gap),i++){proj.push({d:iso(d),v});v+=step}
   return{es,prs,maxAt,cur,last,gap,step,proj,overdue,enough,stalled,since,n:prs.length};
 }
 
@@ -319,7 +320,7 @@ function renderSum(){
     if(!A.prs.length)return`<tr>${cc}${nm}<td class="flat">--</td><td class="flat">--</td><td class="flat">--</td><td class="flat">--</td></tr>`;
     const nx=A.proj[0],pv=A.prs.length>1?A.prs[A.prs.length-2]:null;
     const st=(cls,v,t)=>`<span class="st ${cls}" title="${esc(t)}"><b>${n1(v)}</b><i></i></span>`;
-    const lad=`<div class="lad">${pv?st('p',pv.v,'Previous max · '+fmt(pd(pv.d)))+'<span class="ln"></span>':'<span class="st e" title="No previous max yet"><b>—</b><i></i></span><span class="ln e"></span>'}${st('c',A.cur,'Current 100% · '+fmt(pd(A.last.d)))}<span class="ln d"></span>${st('n',nx.v,'Forecast · '+fmt(pd(nx.d)))}</div>`;
+    const lad=`<div class="lad">${pv?st('p',pv.v,'Previous max · '+fmt(pd(pv.d)))+'<span class="ln"></span>':'<span class="st e" title="No previous max yet"><b>—</b><i></i></span><span class="ln e"></span>'}${st('c',A.cur,'Current 100% · '+fmt(pd(A.last.d)))}${A.proj.slice(0,3).map((f,i)=>'<span class="ln d"></span>'+st('n'+(i?' f'+(i+1):''),f.v,['Next','2nd','3rd'][i]+' forecast · '+fmt(pd(f.d)))).join('')}</div>`;
     const base=A.maxAt(GAIN_FROM)||A.prs[0].v,g=A.cur-base,gp=base?g/base*100:0;
     const gain=g>0.001?`<span class="gain">+${n1(g)} ${u}</span><span class="sub2">+${Math.round(gp)}% from ${n1(base)}</span>`:`<span class="flat">No Change</span><span class="sub2">from ${n1(base)} ${u}</span>`;
     return`<tr>${cc}${nm}
@@ -355,7 +356,8 @@ function render(){
       <div class="kpi"><div class="lab">Current 100%${isJerk(lift)?' · '+(lift.style?esc(JS[lift.style]):'Jerk Style Not Set'):''}</div><div class="big">${n1(A.cur)}<small>${u}</small></div>
         <div class="note">Set ${fmt(pd(A.last.d))} (${ago?ago+' days ago':'today'}) with ${A.last.e.r===1?'a single':A.last.e.r+' reps at '+n1(A.last.e.w)+' '+u}</div></div>
       <div class="kpi next"><div class="lab">Next 100% Forecast</div><div class="big">${n1(nx.v)}<small>${u}</small></div>
-        <div class="note">${A.overdue?'Due Now — Past Your Usual Gap':days===0?'Today':'Around '+fmt(pd(nx.d))+', in '+days+' days'}</div></div>
+        <div class="note">${A.overdue?'Due Now — Past Your Usual Gap':days===0?'Today':'Around '+fmt(pd(nx.d))+', in '+days+' days'}</div>
+        <div class="nx3" aria-label="Next 3 Forecasts">${A.proj.slice(0,3).map((f,i)=>`<span>${['Next','2nd','3rd'][i]}</span><b>${n1(f.v)} ${u}</b><span>${esc(fmt(pd(f.d)))}</span>`).join('')}</div></div>
       <div class="kpi"><div class="lab">Your Pace</div><div class="big">+${n1(A.step)}<small>${u}</small></div>
         <div class="note">${A.n>1?`every ~${A.gap} days, from your last ${Math.min(A.n,6)} records${A.stalled?`, slowed by ${A.since} days without a new max`:''}${A.enough?'':'. Log more maxes to sharpen this.'}`:A.stalled?`every ~${A.gap} days: No new max for ${A.since} days.`:`every ~2 weeks: A starting guess until you log a second max.`}</div></div>`;
     const nextMax=nx.v;
@@ -375,7 +377,7 @@ function draw(){
   const lift=S.lifts.find(l=>l.id===S.sel),A=analyze(lift);
   if(!A.prs.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)">Log a set to draw your chart</text>`;return}
   const narrow=W<520,P={l:narrow?36:46,r:narrow?40:50,t:18,b:28};
-  const x0=pd(A.es[0].d).getTime()-3*DAY,x1=addD(TODAY,56).getTime();
+  const x0=pd(A.es[0].d).getTime()-3*DAY,x1=Math.max(addD(TODAY,56).getTime(),pd(A.proj[A.proj.length-1].d).getTime()+7*DAY);
   const vals=[...A.es.map(e=>e.w),...A.proj.map(p=>p.v),A.cur];
   let y0=Math.min(...vals,A.cur*.6),y1=Math.max(...vals)*1.04;
   const sp=y1-y0,step=[1,2,2.5,5,10,20,25,50,100].find(s=>sp/s<=(narrow?5:7))||200;
