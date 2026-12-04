@@ -72,11 +72,11 @@ table.pt td,table.hist td{text-align:left;padding:7px 10px;white-space:normal}
 table.hist col.act{width:52px}table.hist td:last-child{text-align:center}
 .scroll{position:relative}.sumk{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
 .sumt .go{all:unset;white-space:normal;cursor:pointer;font-weight:700;color:var(--ink);border-bottom:2px solid var(--line)}.sumt .go:hover{border-color:var(--blue)}.sumt .go:focus-visible{outline:3px solid var(--yel)}
-.lad{display:grid;grid-template-columns:40px minmax(10px,1fr) 40px minmax(10px,1fr) 40px;align-items:end;max-width:260px}
+.lad{display:grid;grid-template-columns:40px minmax(10px,1fr) 40px minmax(10px,1fr) 40px;align-items:end;width:100%}
 .st{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);white-space:nowrap;position:relative;z-index:1}
 .st b{font-weight:600}.st.c b{color:var(--ink);font-size:15px;font-weight:700}.st.n b{color:var(--blue)}
 .st i{width:14px;height:14px;border-radius:50%;box-sizing:border-box}
-.st.p i{background:var(--mute);border:3px solid var(--bg)}.st.c i{background:var(--blue)}.st.n i{background:var(--bg);border:2px solid var(--blue)}
+.st.p i{background:var(--mute);border:3px solid var(--bg)}.st.e i{background:var(--bg);border:2px dotted var(--line)}.st.e b{color:var(--line)}.ln.e{border-top:2px dotted var(--line)}.st.c i{background:var(--blue)}.st.n i{background:var(--bg);border:2px solid var(--blue)}
 .ln{height:0;border-top:2px solid var(--mute);margin:0 -14px 6px}.ln.d{border-top:2px dashed var(--blue)}
 .gain{font-weight:700;color:var(--grn)}
 .infow{position:relative;display:inline-block;vertical-align:1px}
@@ -245,7 +245,7 @@ function renderSum(){
     if(!A.prs.length)return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td><td>—</td><td colspan="3" class="hint">No sets yet: open the tab to log your first set.</td></tr>`;
     const nx=A.proj[0],pv=A.prs.length>1?A.prs[A.prs.length-2]:null;
     const st=(cls,v,t)=>`<span class="st ${cls}" title="${esc(t)}"><b>${n1(v)}</b><i></i></span>`;
-    const lad=`<div class="lad">${pv?st('p',pv.v,'Previous max · '+fmt(pd(pv.d)))+'<span class="ln"></span>':'<span></span><span></span>'}${st('c',A.cur,'Current 100% · '+fmt(pd(A.last.d)))}<span class="ln d"></span>${st('n',nx.v,'Forecast · '+fmt(pd(nx.d)))}</div>`;
+    const lad=`<div class="lad">${pv?st('p',pv.v,'Previous max · '+fmt(pd(pv.d)))+'<span class="ln"></span>':'<span class="st e" title="No previous max yet"><b>—</b><i></i></span><span class="ln e"></span>'}${st('c',A.cur,'Current 100% · '+fmt(pd(A.last.d)))}<span class="ln d"></span>${st('n',nx.v,'Forecast · '+fmt(pd(nx.d)))}</div>`;
     const base=A.maxAt(GAIN_FROM)||A.prs[0].v,g=A.cur-base,gp=base?g/base*100:0;
     const gain=g>0.001?`<span class="gain">+${n1(g)} ${u}</span><span class="sub2">+${Math.round(gp)}% from ${n1(base)}</span>`:`<span class="flat">No change yet</span><span class="sub2">from ${n1(base)} ${u}</span>`;
     return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td>
