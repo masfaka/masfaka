@@ -223,7 +223,7 @@ function renderSum(){
   const rows=S.lifts.map(l=>({l,A:analyze(l)}));
   const top=Math.max(1,...rows.map(r=>r.A.cur||0));
   $('sH1').textContent=`100% (${u})`;$('sH2').textContent=`Next 100% (${u})`;
-  $('sumT').textContent=`All Lifts · ${S.lifts.length} tracked`;
+  $('sumT').textContent=`All Lifts · ${S.lifts.length} Tracked`;
   const withPr=rows.filter(r=>r.A.prs.length);
   const recent=withPr.reduce((n,r)=>n+r.A.prs.filter(p=>(TODAY-pd(p.d))/DAY<=30).length,0);
   const soon=withPr.slice().sort((a,b)=>a.A.proj[0].d<b.A.proj[0].d?-1:1)[0];
