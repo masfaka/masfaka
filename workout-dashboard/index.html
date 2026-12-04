@@ -233,7 +233,7 @@ function renderSum(){
     <div class="kpi next"><div class="lab">Next Expected 100%</div><div class="big">${soon?n1(soon.A.proj[0].v)+`<small>${u}</small>`:'—'}</div><div class="note">${soon?esc(soon.l.name)+', '+inD(soon.A.proj[0].d):'Log a max to see a forecast'}</div></div>
     <div class="kpi"><div class="lab">Last Logged</div><div class="big">${latest?esc(fmt(pd(latest.e.d))):'—'}</div><div class="note">${latest?esc(latest.l.name)+': '+n1(latest.e.w)+' '+u+' × '+esc(latest.e.r):'No sets yet'}</div></div>`;
   $('sumB').innerHTML=rows.map(({l,A})=>{const lastE=A.es[A.es.length-1];
-    if(!A.prs.length)return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
+    if(!A.prs.length)return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td><td>—</td><td colspan="4" class="hint">No sets yet: open the tab to log your first set.</td></tr>`;
     const nx=A.proj[0];
     return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td>
       <td>${n1(A.cur)}<div class="mb"><i style="width:${(A.cur/top*100).toFixed(1)}%"></i></div></td>
