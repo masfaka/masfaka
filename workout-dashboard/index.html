@@ -72,13 +72,12 @@ table.pt td,table.hist td{text-align:left;padding:7px 10px;white-space:normal}
 table.hist col.act{width:52px}table.hist td:last-child{text-align:center}
 .scroll{position:relative}.sumk{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
 .sumt .go{all:unset;white-space:normal;cursor:pointer;font-weight:700;color:var(--ink);border-bottom:2px solid var(--line)}.sumt .go:hover{border-color:var(--blue)}.sumt .go:focus-visible{outline:3px solid var(--yel)}
-.sumt col.w2{width:32%}
-.lad{display:flex;align-items:flex-end;max-width:300px;padding-right:6px}
-.st{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);flex:none}
+.lad{display:grid;grid-template-columns:40px minmax(10px,1fr) 40px minmax(10px,1fr) 40px;align-items:end;max-width:260px}
+.st{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);white-space:nowrap;position:relative;z-index:1}
 .st b{font-weight:600}.st.c b{color:var(--ink);font-size:15px;font-weight:700}.st.n b{color:var(--blue)}
 .st i{width:14px;height:14px;border-radius:50%;box-sizing:border-box}
 .st.p i{background:var(--mute);border:3px solid var(--bg)}.st.c i{background:var(--blue)}.st.n i{background:var(--bg);border:2px solid var(--blue)}
-.ln{flex:1 1 auto;min-width:18px;height:0;border-top:2px solid var(--mute);margin:0 4px 6px}.ln.d{border-top:2px dashed var(--blue)}
+.ln{height:0;border-top:2px solid var(--mute);margin:0 -14px 6px}.ln.d{border-top:2px dashed var(--blue)}
 .gain{font-weight:700;color:var(--grn)}.flat{color:var(--mute)}
 .sub2{display:block;font-size:12px;color:var(--mute)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -116,7 +115,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div id="sumView" hidden>
     <h2 class="finding" id="sumT">All Lifts</h2>
     <div class="kpis sumk" id="sumK"></div>
-    <div class="scroll"><table class="pt sumt"><colgroup><col><col class="w2"><col><col><col></colgroup><thead><tr><th>Lift</th><th id="sH1">Max Ladder (lb)</th><th id="sH2">Gain Since Dec 3</th><th>Achieved</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
+    <div class="scroll"><table class="pt sumt"><thead><tr><th>Lift</th><th id="sH1">Max Ladder (lb)</th><th id="sH2">Gain Since Dec 3</th><th>Achieved</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
     <p class="hint">Tap a lift to open its tab. The ladder runs from your previous max to your current 100% (solid) to the forecast next max (hollow). "Gain Since Dec 3" counts from your max on Dec 3, or from your first max if the lift was added later. "Achieved" is the day you set your current 100%.</p>
   </div>
   <div id="liftA">
@@ -242,7 +241,7 @@ function renderSum(){
     if(!A.prs.length)return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td><td>—</td><td colspan="3" class="hint">No sets yet: open the tab to log your first set.</td></tr>`;
     const nx=A.proj[0],pv=A.prs.length>1?A.prs[A.prs.length-2]:null;
     const st=(cls,v,t)=>`<span class="st ${cls}" title="${esc(t)}"><b>${n1(v)}</b><i></i></span>`;
-    const lad=`<div class="lad">${pv?st('p',pv.v,'Previous max · '+fmt(pd(pv.d)))+'<span class="ln"></span>':''}${st('c',A.cur,'Current 100% · '+fmt(pd(A.last.d)))}<span class="ln d"></span>${st('n',nx.v,'Forecast · '+fmt(pd(nx.d)))}</div>`;
+    const lad=`<div class="lad">${pv?st('p',pv.v,'Previous max · '+fmt(pd(pv.d)))+'<span class="ln"></span>':'<span></span><span></span>'}${st('c',A.cur,'Current 100% · '+fmt(pd(A.last.d)))}<span class="ln d"></span>${st('n',nx.v,'Forecast · '+fmt(pd(nx.d)))}</div>`;
     const base=A.maxAt(GAIN_FROM)||A.prs[0].v,g=A.cur-base,gp=base?g/base*100:0;
     const gain=g>0.001?`<span class="gain">+${n1(g)} ${u}</span><span class="sub2">+${Math.round(gp)}% from ${n1(base)}</span>`:`<span class="flat">No change yet</span><span class="sub2">from ${n1(base)} ${u}</span>`;
     return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td>
