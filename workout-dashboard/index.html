@@ -71,6 +71,12 @@ table.pt th,table.hist th{text-align:center;vertical-align:bottom;padding:8px 10
 table.pt td,table.hist td{text-align:left;padding:7px 10px;white-space:normal}
 table.hist col.act{width:52px}table.hist td:last-child{text-align:center}
 .scroll{position:relative}.sumk{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
+.fhead{display:flex;align-items:center;gap:12px;margin-bottom:10px}.fhead .finding{margin:0}
+.lname{display:flex;align-items:center;gap:10px}
+.pic{flex:none;border-radius:10px;background:var(--card);display:block}
+.pic .bd{stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.pic .hd{fill:var(--ink)}.pic .gr{stroke:var(--line);stroke-width:2;stroke-linecap:round}
+.pic .pl{fill:var(--blue)}.pic .hub{fill:var(--card)}.pic .bn{fill:var(--mute);opacity:.5}
 .sumt .go{all:unset;white-space:normal;cursor:pointer;font-weight:700;color:var(--ink);border-bottom:2px solid var(--line)}.sumt .go:hover{border-color:var(--blue)}.sumt .go:focus-visible{outline:3px solid var(--yel)}
 .lad{display:grid;grid-template-columns:40px minmax(10px,1fr) 40px minmax(10px,1fr) 40px;align-items:end;width:100%}
 .st{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);white-space:nowrap;position:relative;z-index:1}
@@ -134,7 +140,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="row toast" id="toast"></div>
   </div>
   <p class="hint" id="sampleNote" hidden>Sample data shown. Add your own lifts below, or clear the samples in “Your data”.</p>
-  <h2 class="finding" id="finding"></h2>
+  <div class="fhead"><span id="liftIcon"></span><h2 class="finding" id="finding"></h2></div>
   <div class="hero">
     <div>
       <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Lift History and Forecast"></svg></div>
@@ -228,6 +234,40 @@ function analyze(lift){
   return{es,prs,maxAt,cur,last,gap,step,proj,overdue,enough,stalled,since,n:prs.length};
 }
 
+// Lift pictograms: one side-view stick figure style for every lift, picked by keywords in the lift's name
+const POSE={
+  backSquat:{h:[24,12],n:[21,18],hp:[15,30],k:[28,32],a:[24,43],e:[13,21],hd:[16,17],pl:[16,17,5.5]},
+  frontSquat:{h:[21,11],n:[23,17],hp:[17,30],k:[29,31],a:[24,43],e:[33,21],hd:[30,17],pl:[30,17,5.5]},
+  deadlift:{h:[32,17],n:[28,21],hp:[16,24],k:[23,33],a:[20,43],hd:[26,37],pl:[26,38,5.5]},
+  rdl:{h:[34,19],n:[30,21],hp:[17,23],k:[19,33],a:[18,43],hd:[28,32],pl:[28,33,5.5]},
+  clean:{h:[21,9],n:[23,15],hp:[19,28],k:[27,34],a:[23,43],e:[33,19],hd:[30,15],pl:[30,15,5.5]},
+  jerk:{h:[20,12],n:[23,17],hp:[24,28],k:[31,34],a:[33,43],k2:[18,36],a2:[12,42],hd:[27,5],pl:[27,5,4.5]},
+  snatch:{h:[19,13],n:[22,18],hp:[16,30],k:[28,32],a:[23,43],hd:[28,5],pl:[28,5,4.5]},
+  ohp:{h:[20,12],n:[23,17],hp:[23,30],k:[23,37],a:[23,43],hd:[27,5],pl:[27,5,4.5]},
+  hipThrust:{bench:[3,24,9,6],h:[8,18],n:[12,22],hp:[27,20],k:[35,24],a:[37,43],hd:[25,16],pl:[26,15,5.5]},
+  bench:{bench:[6,28,30,5],h:[8,24],n:[13,26],hp:[29,26],k:[36,32],a:[37,43],hd:[19,13],pl:[19,12,5]},
+  lunge:{h:[27,10],n:[24,15],hp:[24,27],k:[33,31],a:[33,43],k2:[18,38],a2:[11,42],e:[16,18],hd:[19,15],pl:[19,15,5.5]},
+  row:{h:[34,18],n:[30,20],hp:[17,22],k:[21,32],a:[19,43],e:[25,28],hd:[28,30],pl:[28,31,5]},
+  curl:{h:[24,10],n:[24,15],hp:[24,29],k:[24,36],a:[24,43],e:[25,24],hd:[31,19],db:[31,19]},
+  pullup:{rig:1,h:[24,13],n:[24,17],hp:[24,30],k:[25,36],a:[22,42],e:[18,11],hd:[19,5]},
+};
+const poseFor=n=>{n=n.toLowerCase();const has=(...w)=>w.some(x=>n.includes(x));
+  return has('front squat')?'frontSquat':has('overhead squat','snatch')?'snatch':has('lunge','split squat','step up','step-up')?'lunge':has('squat')?'backSquat':
+  has('rdl','romanian','stiff','good morning')?'rdl':has('deadlift','dead lift')?'deadlift':has('jerk','push press')?'jerk':has('clean')?'clean':
+  has('thrust','bridge')?'hipThrust':has('bench')?'bench':has('press','ohp')?'ohp':has('row')?'row':has('curl')?'curl':has('pull','chin')?'pullup':null};
+function icon(name,sz){const k=poseFor(name),P=POSE[k],pt=a=>a.join(',');
+  let g='<line class="gr" x1="4" y1="44.5" x2="44" y2="44.5"/>';
+  if(!P){g+='<rect class="bd" x="10" y="22.5" width="28" height="3" rx="1.5" style="fill:var(--ink);stroke-width:0"/><rect class="pl" x="9" y="14" width="6" height="20" rx="2"/><rect class="pl" x="33" y="14" width="6" height="20" rx="2"/><rect class="pl" x="5" y="17" width="4" height="14" rx="1.5"/><rect class="pl" x="39" y="17" width="4" height="14" rx="1.5"/>';
+    return `<svg class="pic" width="${sz}" height="${sz}" viewBox="0 0 48 48" role="img" aria-label="${esc(name)}">${g}</svg>`}
+  if(P.bench)g+=`<rect class="bn" x="${P.bench[0]}" y="${P.bench[1]}" width="${P.bench[2]}" height="${P.bench[3]}" rx="1.5"/><rect class="bn" x="${P.bench[0]+P.bench[2]/2-1.5}" y="${P.bench[1]+P.bench[3]}" width="3" height="${44-P.bench[1]-P.bench[3]}"/>`;
+  if(P.rig)g+='<line class="bd" x1="8" y1="5" x2="40" y2="5" style="stroke:var(--mute)"/>';
+  if(P.k2)g+=`<polyline class="bd" points="${pt(P.hp)} ${pt(P.k2)} ${pt(P.a2)}"/>`;
+  g+=`<polyline class="bd" points="${pt(P.n)} ${pt(P.hp)} ${pt(P.k)} ${pt(P.a)} ${P.a[0]+4},${P.a[1]}"/>`;
+  g+=`<polyline class="bd" points="${pt(P.n)} ${P.e?pt(P.e)+' ':''}${pt(P.hd)}"/>`;
+  g+=`<circle class="hd" cx="${P.h[0]}" cy="${P.h[1]}" r="3.8"/>`;
+  if(P.pl)g+=`<circle class="pl" cx="${P.pl[0]}" cy="${P.pl[1]}" r="${P.pl[2]}"/><circle class="hub" cx="${P.pl[0]}" cy="${P.pl[1]}" r="1.4"/>`;
+  if(P.db)g+=`<rect class="pl" x="${P.db[0]-4}" y="${P.db[1]-2}" width="8" height="4" rx="1.5"/>`;
+  return `<svg class="pic" width="${sz}" height="${sz}" viewBox="0 0 48 48" role="img" aria-label="${esc(name)}">${g}</svg>`}
 const GAIN_FROM='2026-12-03';
 function renderSum(){
   const u=S.unit,ago=d=>{const n=Math.round((TODAY-pd(d))/DAY);return n<=0?'today':n===1?'yesterday':n+' days ago'},inD=d=>{const n=Math.round((pd(d)-TODAY)/DAY);return n<=0?'due now':'in '+n+' days'};
@@ -242,13 +282,13 @@ function renderSum(){
     <div class="kpi"><div class="lab">Maxes Logged (30 Days)</div><div class="big">${recent}</div><div class="note">across ${withPr.length} lifts with a logged max</div></div>
     <div class="kpi next"><div class="lab">Next Expected 100%</div><div class="big">${soon?n1(soon.A.proj[0].v)+`<small>${u}</small>`:'—'}</div><div class="note">${soon?esc(soon.l.name)+', '+inD(soon.A.proj[0].d):'Log a max to see a forecast'}</div></div>`;
   $('sumB').innerHTML=rows.map(({l,A})=>{const lastE=A.es[A.es.length-1];
-    if(!A.prs.length)return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td><td>—</td><td colspan="3" class="hint">No sets yet: open the tab to log your first set.</td></tr>`;
+    if(!A.prs.length)return`<tr><td><span class="lname">${icon(l.name,40)}<button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></span></td><td>—</td><td colspan="3" class="hint">No sets yet: open the tab to log your first set.</td></tr>`;
     const nx=A.proj[0],pv=A.prs.length>1?A.prs[A.prs.length-2]:null;
     const st=(cls,v,t)=>`<span class="st ${cls}" title="${esc(t)}"><b>${n1(v)}</b><i></i></span>`;
     const lad=`<div class="lad">${pv?st('p',pv.v,'Previous max · '+fmt(pd(pv.d)))+'<span class="ln"></span>':'<span class="st e" title="No previous max yet"><b>—</b><i></i></span><span class="ln e"></span>'}${st('c',A.cur,'Current 100% · '+fmt(pd(A.last.d)))}<span class="ln d"></span>${st('n',nx.v,'Forecast · '+fmt(pd(nx.d)))}</div>`;
     const base=A.maxAt(GAIN_FROM)||A.prs[0].v,g=A.cur-base,gp=base?g/base*100:0;
     const gain=g>0.001?`<span class="gain">+${n1(g)} ${u}</span><span class="sub2">+${Math.round(gp)}% from ${n1(base)}</span>`:`<span class="flat">No change yet</span><span class="sub2">from ${n1(base)} ${u}</span>`;
-    return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td>
+    return`<tr><td><span class="lname">${icon(l.name,40)}<button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></span></td>
       <td>${lad}</td>
       <td>${gain}</td>
       <td>${esc(fmt(pd(A.last.d)))}<span class="sub2">${ago(A.last.d)}</span></td>
@@ -267,7 +307,7 @@ function render(){
   $('json').value=JSON.stringify({unit:S.unit,wu:'lb',bar:S.bar,lifts:S.lifts},null,1);
   $('store').textContent=docRef?'Saved to your account: it follows you to any device where you open this page.':'Saved in this browser only.';
   if(sum)return renderSum();
-  const name=lift?esc(lift.name):'Add a lift';
+  const name=lift?esc(lift.name):'Add a lift';$('liftIcon').innerHTML=lift?icon(lift.name,56):'';
   if(!lift||!A.prs.length){
     $('finding').innerHTML=lift?`${name}: log your first set to see your 100%`:'Add a lift to start';
     $('kpis').innerHTML='';$('pct').innerHTML='';
