@@ -109,8 +109,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div id="sumView" hidden>
     <h2 class="finding" id="sumT">All Lifts</h2>
     <div class="kpis sumk" id="sumK"></div>
-    <div class="scroll"><table class="pt sumt"><thead><tr><th>Lift</th><th id="sH1">100% (lb)</th><th>Achieved</th><th>Last Logged</th><th id="sH2">Next 100% (lb)</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
-    <p class="hint">Tap a lift to open its tab. "Achieved" is the day you set your current 100%; "Last Logged" is your most recent set of any weight.</p>
+    <div class="scroll"><table class="pt sumt"><thead><tr><th>Lift</th><th id="sH1">100% (lb)</th><th>Achieved</th><th id="sH2">Next 100% (lb)</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
+    <p class="hint">Tap a lift to open its tab. "Achieved" is the day you set your current 100%.</p>
   </div>
   <div id="liftA">
   <div class="logbox">
@@ -230,15 +230,13 @@ function renderSum(){
   const latest=rows.flatMap(r=>r.A.es.map(e=>({e,l:r.l}))).sort((a,b)=>a.e.d<b.e.d?1:-1)[0];
   $('sumK').innerHTML=`
     <div class="kpi"><div class="lab">Maxes Logged (30 Days)</div><div class="big">${recent}</div><div class="note">across ${withPr.length} lifts with a logged max</div></div>
-    <div class="kpi next"><div class="lab">Next Expected 100%</div><div class="big">${soon?n1(soon.A.proj[0].v)+`<small>${u}</small>`:'—'}</div><div class="note">${soon?esc(soon.l.name)+', '+inD(soon.A.proj[0].d):'Log a max to see a forecast'}</div></div>
-    <div class="kpi"><div class="lab">Last Logged</div><div class="big">${latest?esc(fmt(pd(latest.e.d))):'—'}</div><div class="note">${latest?esc(latest.l.name)+': '+n1(latest.e.w)+' '+u+' × '+esc(latest.e.r):'No sets yet'}</div></div>`;
+    <div class="kpi next"><div class="lab">Next Expected 100%</div><div class="big">${soon?n1(soon.A.proj[0].v)+`<small>${u}</small>`:'—'}</div><div class="note">${soon?esc(soon.l.name)+', '+inD(soon.A.proj[0].d):'Log a max to see a forecast'}</div></div>`;
   $('sumB').innerHTML=rows.map(({l,A})=>{const lastE=A.es[A.es.length-1];
-    if(!A.prs.length)return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td><td>—</td><td colspan="4" class="hint">No sets yet: open the tab to log your first set.</td></tr>`;
+    if(!A.prs.length)return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td><td>—</td><td colspan="3" class="hint">No sets yet: open the tab to log your first set.</td></tr>`;
     const nx=A.proj[0];
     return`<tr><td><button class="go" data-go="${esc(l.id)}">${esc(l.name)}</button></td>
       <td>${n1(A.cur)}<div class="mb"><i style="width:${(A.cur/top*100).toFixed(1)}%"></i></div></td>
       <td>${esc(fmt(pd(A.last.d)))}<span class="sub2">${ago(A.last.d)}</span></td>
-      <td>${esc(fmt(pd(lastE.d)))}<span class="sub2">${ago(lastE.d)}</span></td>
       <td>${n1(nx.v)}</td>
       <td>${esc(fmt(pd(nx.d)))}<span class="sub2">${inD(nx.d)}</span></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No lifts yet — tap + to add one.</td></tr>';
 }
