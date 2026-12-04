@@ -105,8 +105,8 @@ table.hist col.act{width:52px}table.hist td:last-child{text-align:center}
 .sub2{display:block;font-size:12px;color:var(--mute)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:600px){table.pt th,table.hist th,table.pt td,table.hist td{padding:6px 4px}table.hist col.act{width:36px}table.hist{min-width:520px}table.sumt{min-width:720px}}
-table.sumt col.cc{width:92px}
-@media(max-width:600px){table.sumt col.cc{width:72px}.catc{font-size:14px}}
+table.sumt col.cc{width:92px}table.sumt col.ln{width:220px}table.sumt col.sm{width:128px}
+@media(max-width:600px){table.sumt col.cc{width:72px}table.sumt col.ln{width:170px}table.sumt col.sm{width:100px}.catc{font-size:14px}}
 .seg.alt{background:var(--card)}.seg.alt button{color:var(--ink);padding:0 12px}.seg.alt button[aria-pressed=true]{background:var(--blue);color:#fff}
 label.inl{display:flex;align-items:center;gap:8px}label.inl input{width:84px}
 .pr{color:var(--pr);font-weight:600}
@@ -141,7 +141,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div id="sumView" hidden>
     <h2 class="finding" id="sumT">All Lifts</h2>
     <div class="kpis sumk" id="sumK"></div>
-    <div class="scroll"><table class="pt sumt"><colgroup><col class="cc"><col><col><col><col><col></colgroup><thead><tr><th>Category</th><th>Lift</th><th id="sH1">Max Ladder (lb)</th><th id="sH2">Total Gain <span class="infow"><button class="info" id="gainInfo" aria-label="About Total Gain" aria-expanded="false" aria-controls="gainTip">i</button><span class="tip" id="gainTip" role="tooltip" hidden>Gain since Dec 3, when this dashboard was created. Lifts added later count from their first logged max.</span></span></th><th>Achieved</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
+    <div class="scroll"><table class="pt sumt"><colgroup><col class="cc"><col class="ln"><col><col class="sm"><col class="sm"><col class="sm"></colgroup><thead><tr><th>Category</th><th>Lift</th><th id="sH1">Max Ladder (lb)</th><th id="sH2">Total Gain <span class="infow"><button class="info" id="gainInfo" aria-label="About Total Gain" aria-expanded="false" aria-controls="gainTip">i</button><span class="tip" id="gainTip" role="tooltip" hidden>Gain since Dec 3, when this dashboard was created. Lifts added later count from their first logged max.</span></span></th><th>Achieved</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
     <p class="hint">Tap a lift to open its tab. The ladder runs from your previous max to your current 100% (solid) to the forecast next max (hollow). "Total Gain" counts from Dec 3, when this dashboard was created (tap ⓘ for details). "Achieved" is the day you set your current 100%. Drag a lift's tab to reorder it (press and hold first on a phone), or drop it in another category to move it there. With a keyboard, use Shift + ← / →.</p>
   </div>
   <div id="liftA">
