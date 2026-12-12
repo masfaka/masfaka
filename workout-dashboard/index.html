@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strength Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a coach's training log — direct, numeric, no fluff.
    IDEA: the competition platform: percentage zones painted in weightlifting plate colours (green 10, yellow 15, blue 20, red 25).
@@ -121,11 +121,95 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:600px){.fig{min-height:260px}.hist th,.hist td{padding:8px 5px}.hist .pr{display:block;font-size:12px}form.log{grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,.6fr);gap:8px;padding:10px;border-radius:10px;margin-bottom:8px}form.log .btn{grid-column:1/-1;min-height:34px;font-size:13px}form.log label{font-size:11px;gap:2px}form.log input,form.log select{min-height:34px;padding:3px 7px;border-radius:7px}form.log input[type=date]{padding-right:4px;-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%}form.log input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}form.log label,form.log .wu,form.log input,form.log select{min-width:0;max-width:100%}form.log .wu input{width:0}.wu{gap:3px}.wu select{flex-basis:56px;width:56px}body form.log select{padding-right:20px;background-position:right 7px center;background-size:10px 7px}.logbox .hint{font-size:11px;line-height:1.4}.logbox .toast{font-size:13px;min-height:18px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.proj{animation:dash 1.2s ease-out both}@keyframes dash{from{stroke-dashoffset:400}}}
+
+/* ===== THEME — light: "Frosted Indigo" (lavender glass) · dark: "Midnight Neon" (navy-violet glass).
+   Blues and violets carry the page; red and yellow are reserved for numbers that need attention (new 100%, forecasts, pace). ===== */
+:root{--bg:#f2f3fd;--ink:#141737;--mute:#6b7092;--line:#e3e5f2;--card:rgba(255,255,255,.74);--cardLine:rgba(255,255,255,.95);--chip:rgba(255,255,255,.7);--solid:#fff;
+  --blue:#4f5bff;--violet:#8f5cff;--red:#ff4d6d;--yel:#ffb800;--yelInk:#c58a00;--grn:#16b077;--pr:#ff4d6d;--hdr:#4f5bff;
+  --grad:linear-gradient(135deg,#3b5bff,#8f5cff);--hot:linear-gradient(140deg,#2433a8 0%,#4d3df0 55%,#8f5cff 100%);--numGrad:linear-gradient(90deg,#1c2a9c,#6a4cff);
+  --accent:linear-gradient(90deg,#4a4cf0,#a35cff);--warm:linear-gradient(90deg,#ff4d6d,#ffa31a);
+  --shadow:0 20px 40px -26px rgba(60,60,160,.4);--glow:rgba(90,92,255,.5);
+  --page:radial-gradient(1100px 520px at 92% -6%,#dcd6ff 0,transparent 60%),radial-gradient(900px 600px at -12% 30%,#d4e3ff 0,transparent 55%),radial-gradient(800px 500px at 60% 110%,#e6dcff 0,transparent 60%),linear-gradient(180deg,#f5f6ff,#eef0fb)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0f0d2a;--ink:#eef0ff;--mute:#9297c6;--line:rgba(255,255,255,.1);--card:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.028));--cardLine:rgba(255,255,255,.09);--chip:rgba(255,255,255,.06);--solid:#191640;
+  --blue:#6c7bff;--violet:#a98cff;--yel:#ffd166;--yelInk:#ffd166;--grn:#3ee08f;--numGrad:linear-gradient(90deg,#7fd3ff,#a596ff);--accent:linear-gradient(90deg,#7fd3ff,#b18cff);
+  --hot:linear-gradient(140deg,#1d2a8f,#5532e0 60%,#a24cff);--shadow:0 22px 50px -30px rgba(0,0,0,.85);--glow:rgba(120,90,255,.6);
+  --page:radial-gradient(1000px 560px at 100% -5%,rgba(124,92,255,.38) 0,transparent 60%),radial-gradient(900px 600px at -10% 45%,rgba(40,110,255,.26) 0,transparent 55%),linear-gradient(165deg,#0b1030,#0d0b26 55%,#140c30)}}
+:root[data-theme=dark]{--bg:#0f0d2a;--ink:#eef0ff;--mute:#9297c6;--line:rgba(255,255,255,.1);--card:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.028));--cardLine:rgba(255,255,255,.09);--chip:rgba(255,255,255,.06);--solid:#191640;
+  --blue:#6c7bff;--violet:#a98cff;--yel:#ffd166;--yelInk:#ffd166;--grn:#3ee08f;--numGrad:linear-gradient(90deg,#7fd3ff,#a596ff);--accent:linear-gradient(90deg,#7fd3ff,#b18cff);
+  --hot:linear-gradient(140deg,#1d2a8f,#5532e0 60%,#a24cff);--shadow:0 22px 50px -30px rgba(0,0,0,.85);--glow:rgba(120,90,255,.6);
+  --page:radial-gradient(1000px 560px at 100% -5%,rgba(124,92,255,.38) 0,transparent 60%),radial-gradient(900px 600px at -10% 45%,rgba(40,110,255,.26) 0,transparent 55%),linear-gradient(165deg,#0b1030,#0d0b26 55%,#140c30)}
+body{background:var(--page) var(--bg);font:14px/1.5 Inter,system-ui,sans-serif;color:var(--ink);min-height:100vh}
+h1,h2,.big,.num,.st b,.nx3 b,.catc{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:0;background:var(--accent);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+/* header */
+.top{background:none;color:var(--ink);padding-bottom:4px}
+.toprow{align-items:flex-start}
+h1{font-size:clamp(34px,6vw,54px);line-height:1;margin-top:10px;letter-spacing:-.035em}h1 .serif{font-size:1.08em}
+.greet{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--mute);background:var(--chip);border:1px solid var(--cardLine);padding:4px 11px;border-radius:999px;backdrop-filter:blur(12px)}
+.gdot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
+.seg{background:var(--chip);border:1px solid var(--cardLine);backdrop-filter:blur(12px)}
+.seg button{color:var(--mute)}.seg button[aria-pressed=true]{background:var(--grad);color:#fff;box-shadow:0 6px 16px -6px var(--glow)}
+.hbtn{border:1px solid var(--line);color:var(--mute);background:var(--chip)}.hbtn:hover{background:var(--solid);color:var(--ink)}.hbtn.arm{background:var(--red);color:#fff;border-color:transparent}
+/* tabs: pill groups per category */
+.tabs{gap:14px;margin-top:20px;padding-bottom:6px}
+.tgrp{border:0!important;padding:0!important;margin:0!important;gap:5px}
+.tgrp>span{font:600 10.5px Inter,sans-serif;letter-spacing:.12em;color:var(--mute);opacity:1;padding-left:8px}
+.tgrp>div{background:var(--chip);border:1px solid var(--cardLine);border-radius:14px;padding:4px;gap:3px;backdrop-filter:blur(12px)}
+.tab{background:none;color:var(--mute);border-radius:10px;font:600 13px Inter,sans-serif;padding:7px 13px;min-height:34px}
+.tab:hover{color:var(--ink);background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.tab[aria-selected=true]{background:var(--grad);color:#fff;box-shadow:0 8px 18px -8px var(--glow)}
+.tab.plus{color:var(--blue)}.tab.plus[aria-expanded=true]{background:var(--grad);color:#fff}
+.tgrp.empty>div{border:2px dashed var(--line)}
+/* glass cards */
+.kpi,form.log,details,.addp,#sumView .scroll,.hero>div:first-child,#liftB .wrap>div{background:var(--card);border:1px solid var(--cardLine);border-radius:22px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.kpi{padding:16px 20px;position:relative;overflow:hidden}
+#sumView .scroll{padding:8px 14px 4px}.hero>div:first-child{padding:16px 16px 12px}#liftB .wrap>div{padding:18px 20px}
+#liftB .wrap{gap:18px}
+.kpi .lab{font-size:12.5px;font-weight:600;color:var(--mute)}
+.big{font-size:clamp(32px,4vw,42px);margin-top:4px}
+.kpi .big{background:var(--numGrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpis .kpi:nth-child(3) .big{background:var(--warm);-webkit-background-clip:text;background-clip:text}
+.kpi.next{background:var(--hot);border-color:transparent;box-shadow:0 22px 50px -24px var(--glow)}
+.kpi.next:after{content:"";position:absolute;right:-70px;bottom:-110px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);pointer-events:none}
+.kpi.next .big{background:none;color:#fff;-webkit-text-fill-color:#fff}
+.kpi.next .nx3 b{color:var(--yel)}
+.finding{letter-spacing:-.02em}
+h2{font-weight:700}
+/* tables */
+th{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+th,td{border-bottom-color:var(--line)}
+tbody tr:last-child td{border-bottom:0}
+.catc{border-right-color:var(--line)!important;background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 6%,transparent),transparent)}
+.cat{background:color-mix(in srgb,var(--blue) 13%,transparent);color:var(--blue);font:600 10.5px Inter,sans-serif;letter-spacing:.08em}
+.sumt .go{border-bottom:0;font-weight:600}.sumt .go:hover{color:var(--blue)}
+.gain{color:var(--grn)}
+.pr{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font:700 10.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;vertical-align:1px}
+.jst{background:var(--accent);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* max ladder: current = blue-violet, forecasts = yellow */
+.st.c i{background:var(--grad);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 20%,transparent)}
+.st.c b{color:var(--ink)}
+.st.n i{border-color:var(--yel)}.st.n b{color:var(--yelInk)}
+.ln.d{border-top-color:var(--yel)}
+/* pictograms */
+.pic{background:color-mix(in srgb,var(--blue) 9%,var(--solid));border-radius:12px}.pic .hub{fill:var(--solid)}.pic .pl{fill:var(--violet)}
+/* forms and buttons */
+input,select,textarea{background:var(--solid);border-color:var(--line);border-radius:10px;font-family:Inter,sans-serif}
+.btn{background:var(--grad);color:#fff;border-radius:10px;box-shadow:0 8px 18px -10px var(--glow)}
+.btn.ghost{background:var(--chip);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.x{background:none;box-shadow:none;color:var(--mute)}.btn.x:hover{color:var(--red)}
+.seg.alt{background:var(--chip);border:1px solid var(--line)}.seg.alt button{color:var(--mute)}.seg.alt button[aria-pressed=true]{background:var(--grad);color:#fff}
+.addp{border:1px solid var(--cardLine)}
+.legend i{border-radius:50%}
+.tip{background:var(--ink);color:var(--bg);border-radius:10px}
+.info:hover,.info[aria-expanded=true]{border-color:var(--blue);color:var(--blue)}
+table.sumt col.ln{border:0!important;margin:0}
+@media(max-width:600px){.kpi{padding:14px 16px}#liftB .wrap>div{padding:14px}#sumView .scroll{padding:4px 8px}h1{margin-top:8px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band top"><div class="wrap">
   <div class="toprow">
-    <div><h1>Strength Log</h1></div>
+    <div><span class="greet" id="greet"><span class="gdot"></span><span id="greetT">Welcome back</span></span><h1>Strength <span class="serif">Dashboard</span></h1></div>
     <div class="row" style="flex-wrap:nowrap;gap:8px"><div class="seg" role="group" aria-label="Units"><button data-u="kg">kg</button><button data-u="lb">lb</button></div><button class="hbtn" id="delLift">Delete Lift</button></div>
   </div>
   <div class="tabs" id="tabs" role="tablist"></div>
@@ -330,7 +414,10 @@ function renderSum(){
       <td>${esc(fmt(pd(A.last.d)))}<span class="sub2">${ago(A.last.d)}</span></td>
       <td>${esc(fmt(pd(nx.d)))}<span class="sub2">${inD(nx.d)}</span></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No lifts yet — tap + to add one.</td></tr>';
 }
-function render(){
+function greet(){const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const due=S.lifts.filter(l=>{const A=analyze(l);return A.proj&&A.proj.length&&(pd(A.proj[0].d)-TODAY)/DAY<=7}).length;
+  $('greetT').textContent=g+(due?` · ${due} lift${due>1?'s':''} due this week`:` · ${S.lifts.length} lifts tracked`)}
+function render(){greet();
   const lift=S.lifts.find(l=>l.id===S.sel),A=analyze(lift),u=S.unit;
   document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));
   document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===(S.base||'now')));
@@ -398,11 +485,12 @@ function draw(){
   let path=`M${X(A.prs[0].d)},${Y(A.prs[0].v)}`;
   for(const p of A.prs.slice(1))path+=`H${X(p.d)}V${Y(p.v)}`;
   path+=`H${tx}`;
-  g+=`<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  g=`<defs><linearGradient id="sl" x1="0" x2="1"><stop offset="0" style="stop-color:var(--blue)"/><stop offset="1" style="stop-color:var(--violet)"/></linearGradient><linearGradient id="sa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--violet);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--violet);stop-opacity:0"/></linearGradient></defs>`+g;
+  g+=`<path d="${path}V${H-P.b}H${X(A.prs[0].d)}Z" fill="url(#sa)"/><path d="${path}" fill="none" stroke="url(#sl)" stroke-width="3" stroke-linejoin="round"/>`;
   let pp=`M${tx},${Y(A.cur)}`;for(const p of A.proj)pp+=`H${X(p.d)}V${Y(p.v)}`;pp+=`H${W-P.r}`;
-  g+=`<path class="proj" d="${pp}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="6 5"/>`;
-  A.proj.forEach((p,i)=>{const x=X(p.d),y=Y(p.v);g+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" transform="rotate(45 ${x} ${y})" fill="var(--blue)"><title>${esc(fmt(pd(p.d)))}: ${n1(p.v)} ${S.unit}</title></rect>`;
-    if(i===0){const lx=Math.min(x+8,W-P.r-90);g+=`<text x="${lx}" y="${y-10}" font-size="13" font-weight="600" fill="var(--blue)">${n1(p.v)} · ${esc(fmt(pd(p.d)))}</text>`}});
+  g+=`<path class="proj" d="${pp}" fill="none" stroke="var(--yel)" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  A.proj.forEach((p,i)=>{const x=X(p.d),y=Y(p.v);g+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" transform="rotate(45 ${x} ${y})" fill="var(--yel)"><title>${esc(fmt(pd(p.d)))}: ${n1(p.v)} ${S.unit}</title></rect>`;
+    if(i===0){const lx=Math.min(x+8,W-P.r-90);g+=`<text x="${lx}" y="${y-10}" font-size="13" font-weight="700" font-family="Space Grotesk,Inter,sans-serif" fill="var(--yelInk)">${n1(p.v)} · ${esc(fmt(pd(p.d)))}</text>`}});
   const prIds=new Set(A.prs.map(p=>p.e.id));
   for(const e of A.es){const m=A.maxAt(e.d),x=X(e.d),y=Y(e.w),pr=prIds.has(e.id);
     g+=`<circle cx="${x}" cy="${y}" r="${pr?6.5:5}" fill="${zone(e.w/m)}" stroke="${pr?'var(--ink)':'var(--bg)'}" stroke-width="${pr?2:1.5}"><title>${esc(fmt(pd(e.d)))}: ${n1(e.w)} ${S.unit} × ${esc(e.r)} (${Math.round(e.w/m*100)}%)</title></circle>`}
@@ -498,5 +586,6 @@ render();
 </script>
 </body>
 </html>
+
 
 </body></html>
