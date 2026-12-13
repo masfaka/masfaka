@@ -216,7 +216,7 @@ table.sumt td.catc{position:relative}.sumt-wrap,.scroll:has(table.sumt){isolatio
 .cmph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.cmph h2{margin:0;font-size:18px}
 .cmpfig{position:relative;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 #cmp{display:block;height:300px;touch-action:pan-x}
-#cmp .bar{transition:opacity .2s,filter .2s;cursor:pointer}#cmp.hov .bar{opacity:.38}#cmp.hov .bar.on{opacity:1;filter:drop-shadow(0 8px 14px rgba(77,61,240,.35))}
+#cmp .bar{transition:opacity .2s,filter .2s;cursor:pointer}#cmp.hov .bar{opacity:.55}#cmp.hov .bar.on{opacity:1;filter:drop-shadow(0 8px 14px rgba(77,61,240,.35))}
 #cmp .gl{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
 .cmptip{position:absolute;top:0;pointer-events:none;background:var(--hot,#4d3df0);color:#fff;border-radius:12px;padding:7px 11px;font-size:12px;line-height:1.35;white-space:nowrap;box-shadow:0 14px 30px -14px rgba(77,61,240,.7);transform:translate(-50%,-100%);transition:left .28s cubic-bezier(.2,.8,.2,1),top .28s cubic-bezier(.2,.8,.2,1)}.cmptip b{font-size:16px;display:block}
 @media(max-width:600px){#cmp{height:270px}.cmp{padding:12px 12px 6px}}
@@ -440,7 +440,7 @@ function drawCmp(){
   svg.style.width=W+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const P={l:40,r:12,t:26,b:narrow?52:46},pw=W-P.l-P.r,ph=H-P.t-P.b,max=Math.max(...data.map(d=>d.v));
   const st=[5,10,20,25,50,100].find(s=>max/s<=6)||200,top=Math.ceil(max*1.08/st)*st,Y=v=>P.t+ph*(1-v/top),bw=pw/data.length,w=Math.min(54,bw*.62);
-  let g='<defs><linearGradient id="cmpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f5cff"/><stop offset=".5" stop-color="#4d3df0"/><stop offset="1" stop-color="#2433a8"/></linearGradient></defs>';
+  let g='<defs><linearGradient id="cmpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7b3ff"/><stop offset=".55" stop-color="#9d8bff"/><stop offset="1" stop-color="#7280ff"/></linearGradient></defs>';
   for(let v=0;v<=top+1e-9;v+=st)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v?'stroke-dasharray="2 4"':''}/><text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
   const lines=(n,cw)=>{const ws=n.split(' '),out=[];let cur='';for(const x of ws){if(cur&&(cur+' '+x).length*6.4>cw){out.push(cur);cur=x}else cur=cur?cur+' '+x:x}out.push(cur);return out.slice(0,3)};
   data.forEach((d,i)=>{const cx=P.l+bw*(i+.5),y=Y(d.v),h=P.t+ph-y;
