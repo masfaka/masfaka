@@ -215,7 +215,7 @@ table.sumt td.catc{position:relative}.sumt-wrap,.scroll:has(table.sumt){isolatio
 <body>
 <header class="band top"><div class="wrap">
   <div class="toprow">
-    <div><span class="greet" id="greet"><span class="gdot"></span><span id="greetT">Welcome back</span></span><h1>Strength <span class="serif">Dashboard</span></h1></div>
+    <div><h1>Strength <span class="serif">Dashboard</span></h1></div>
     <div class="row" style="flex-wrap:nowrap;gap:8px"><div class="seg" role="group" aria-label="Units"><button data-u="kg">kg</button><button data-u="lb">lb</button></div><button class="hbtn" id="delLift">Delete Lift</button></div>
   </div>
   <div class="tabs" id="tabs" role="tablist"></div>
@@ -423,7 +423,7 @@ function renderSum(){
 function greet(){const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
   const due=S.lifts.filter(l=>{const A=analyze(l);return A.proj&&A.proj.length&&(pd(A.proj[0].d)-TODAY)/DAY<=7}).length;
   $('greetT').textContent=g+(due?` · ${due} lift${due>1?'s':''} due this week`:` · ${S.lifts.length} lifts tracked`)}
-function render(){greet();
+function render(){
   const lift=S.lifts.find(l=>l.id===S.sel),A=analyze(lift),u=S.unit;
   document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));
   document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===(S.base||'now')));
