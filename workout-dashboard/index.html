@@ -451,7 +451,7 @@ function drawCmp(){
   svg.innerHTML=g;const gl=$('cmpGl'),bars=[...svg.querySelectorAll('.bar')];
   const show=i=>{const d=data[i],y=Y(d.v);svg.classList.add('hov');bars.forEach((b,j)=>b.classList.toggle('on',j===i));
     gl.style.opacity=1;gl.style.transform=`translateY(${y}px)`;$('cmpGv').textContent=n1(d.v);
-    const top3=data[0];tip.innerHTML=`${esc(d.n)}<b>${n1(d.v)} ${u}</b>${esc(d.c)}${i?` · ${Math.round(d.v/top3.v*100)}% of ${esc(top3.n)}`:' · your heaviest'}`;
+    const top3=data[0];tip.innerHTML=`${esc(d.n)}<b>${n1(d.v)} ${u}</b>${esc(d.c)}${i?` · ${Math.round(d.v/top3.v*100)}% of ${esc(top3.n)}`:' · Heaviest Lift'}`;
     tip.hidden=false;tip.style.left=Math.min(Math.max(P.l+bw*(i+.5)-svg.parentElement.scrollLeft,70),box-70)+'px';tip.style.top=Math.max(y-26,70)+'px'};
   const hide=()=>{svg.classList.remove('hov');bars.forEach(b=>b.classList.remove('on'));gl.style.opacity=0;tip.hidden=true};
   svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-P.l)/bw);if(i>=0&&i<data.length)show(i);else hide()};
