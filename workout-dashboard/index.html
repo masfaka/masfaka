@@ -500,7 +500,7 @@ function draw(){
     if(i===0){const lx=Math.min(x+8,W-P.r-90);g+=`<text x="${lx}" y="${y-10}" font-size="13" font-weight="700" font-family="Space Grotesk,Inter,sans-serif" fill="var(--yelInk)">${n1(p.v)} · ${esc(fmt(pd(p.d)))}</text>`}});
   const prIds=new Set(A.prs.map(p=>p.e.id));
   for(const e of A.es){const m=A.maxAt(e.d),x=X(e.d),y=Y(e.w),pr=prIds.has(e.id);
-    g+=`<circle cx="${x}" cy="${y}" r="${pr?6.5:5}" fill="${zone(e.w/m)}" stroke="${pr?'var(--ink)':'var(--bg)'}" stroke-width="${pr?2:1.5}"><title>${esc(fmt(pd(e.d)))}: ${n1(e.w)} ${S.unit} × ${esc(e.r)} (${Math.round(e.w/m*100)}%)</title></circle>`}
+    g+=`<circle cx="${x}" cy="${y}" r="${pr?6.5:5}" fill="${e.w/m>=.9?'#8b1e2d':zone(e.w/m)}" stroke="none"><title>${esc(fmt(pd(e.d)))}: ${n1(e.w)} ${S.unit} × ${esc(e.r)} (${Math.round(e.w/m*100)}%)</title></circle>`}
   svg.innerHTML=g;
 }
 {const st=$('sumB').closest('table');new ResizeObserver(()=>st.style.setProperty('--tw',st.offsetWidth+'px')).observe(st)}
