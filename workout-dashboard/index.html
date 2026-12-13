@@ -2,6 +2,7 @@
 /* summary: no rule lines, just whitespace */
 table.sumt,table.sumt th,table.sumt td,table.sumt tr,table.sumt thead,table.sumt col{border:0!important}table.sumt .catc{background:none!important}table.sumt th{padding-bottom:12px}table.sumt td{padding-top:9px;padding-bottom:9px}table.sumt tr:has(.catc):not(:first-child) td{padding-top:26px}
 table.sumt td.catc{padding-top:16px!important}table.sumt tr:has(.catc):not(:first-child) td.catc{padding-top:33px!important}
+table.sumt td.catc{position:relative}.sumt-wrap,.scroll:has(table.sumt){isolation:isolate}table.sumt td.catc::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:var(--tw,100%);border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 9%,transparent),color-mix(in srgb,var(--blue) 3%,transparent) 55%,transparent);z-index:-1;pointer-events:none}table.sumt tr:has(.catc):not(:first-child) td.catc::before{top:18px}table.sumt td.catc{padding-left:14px!important}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="en">
@@ -500,6 +501,7 @@ function draw(){
     g+=`<circle cx="${x}" cy="${y}" r="${pr?6.5:5}" fill="${zone(e.w/m)}" stroke="${pr?'var(--ink)':'var(--bg)'}" stroke-width="${pr?2:1.5}"><title>${esc(fmt(pd(e.d)))}: ${n1(e.w)} ${S.unit} × ${esc(e.r)} (${Math.round(e.w/m*100)}%)</title></circle>`}
   svg.innerHTML=g;
 }
+{const st=$('sumB').closest('table');new ResizeObserver(()=>st.style.setProperty('--tw',st.offsetWidth+'px')).observe(st)}
 const ro=new ResizeObserver(draw);ro.observe($('fig'));
 
 function save(){
