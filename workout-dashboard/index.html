@@ -211,6 +211,15 @@ table.sumt,table.sumt th,table.sumt td,table.sumt tr,table.sumt thead,table.sumt
 table.sumt td.catc{padding-top:16px!important}table.sumt tr:has(.catc):not(:first-child) td.catc{padding-top:33px!important}
 table.sumt td.catc{position:relative}.sumt-wrap,.scroll:has(table.sumt){isolation:isolate}table.sumt td.catc::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:var(--tw,100%);border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 9%,transparent),color-mix(in srgb,var(--blue) 3%,transparent) 55%,transparent);z-index:-1;pointer-events:none}table.sumt tr:has(.catc):not(:first-child) td.catc::before{top:18px}table.sumt td.catc{padding-left:14px!important}
 @media(min-width:901px){.hero{align-items:stretch}.hero>div:first-child{display:flex;flex-direction:column}.hero>div:first-child>.fig{flex:1 1 auto}}
+
+.cmp{background:var(--card);border:1px solid var(--cardLine);border-radius:22px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:16px 18px 10px;margin-bottom:16px}
+.cmph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.cmph h2{margin:0;font-size:18px}
+.cmpfig{position:relative;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#cmp{display:block;height:300px;touch-action:pan-x}
+#cmp .bar{transition:opacity .2s,filter .2s;cursor:pointer}#cmp.hov .bar{opacity:.38}#cmp.hov .bar.on{opacity:1;filter:drop-shadow(0 8px 14px rgba(77,61,240,.35))}
+#cmp .gl{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.cmptip{position:absolute;top:0;pointer-events:none;background:var(--hot,#4d3df0);color:#fff;border-radius:12px;padding:7px 11px;font-size:12px;line-height:1.35;white-space:nowrap;box-shadow:0 14px 30px -14px rgba(77,61,240,.7);transform:translate(-50%,-100%);transition:left .28s cubic-bezier(.2,.8,.2,1),top .28s cubic-bezier(.2,.8,.2,1)}.cmptip b{font-size:16px;display:block}
+@media(max-width:600px){#cmp{height:270px}.cmp{padding:12px 12px 6px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band top"><div class="wrap">
@@ -233,6 +242,8 @@ table.sumt td.catc{position:relative}.sumt-wrap,.scroll:has(table.sumt){isolatio
   <div id="sumView" hidden>
     <h2 class="finding" id="sumT">All Lifts</h2>
     <div class="kpis sumk" id="sumK"></div>
+    <div class="cmp" id="cmpCard"><div class="cmph"><h2>Max Comparison</h2><span class="hint" id="cmpH">Hover or tap a bar to compare</span></div>
+      <div class="cmpfig"><svg id="cmp" role="img" aria-label="Current 100% of each lift"></svg><div class="cmptip" id="cmpTip" hidden></div></div></div>
     <div class="scroll"><table class="pt sumt"><colgroup><col class="cc"><col class="ln"><col><col class="sm"><col class="sm"><col class="sm"></colgroup><thead><tr><th>Category</th><th>Lift</th><th id="sH1">Max Ladder (lb)</th><th id="sH2">Total Gain <span class="infow"><button class="info" id="gainInfo" aria-label="About Total Gain" aria-expanded="false" aria-controls="gainTip">i</button><span class="tip" id="gainTip" role="tooltip" hidden>Gain since Dec 3, when this dashboard was created. Lifts added later count from their first logged max.</span></span></th><th>Achieved</th><th>Expected</th></tr></thead><tbody id="sumB"></tbody></table></div>
     <p class="hint">Tap a lift to open its tab. The ladder runs from your previous max to your current 100% (solid) to your next 3 forecast maxes (hollow). "Total Gain" counts from Dec 3, when this dashboard was created (tap ⓘ for details). "Achieved" is the day you set your current 100%. Drag a lift's tab to reorder it (press and hold first on a phone), or drop it in another category to move it there. With a keyboard, use Shift + ← / →.</p>
   </div>
@@ -419,6 +430,32 @@ function renderSum(){
       <td>${gain}</td>
       <td>${esc(fmt(pd(A.last.d)))}<span class="sub2">${ago(A.last.d)}</span></td>
       <td>${esc(fmt(pd(nx.d)))}<span class="sub2">${inD(nx.d)}</span></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No lifts yet — tap + to add one.</td></tr>';
+  drawCmp();
+}
+function drawCmp(){
+  const svg=$('cmp'),tip=$('cmpTip');if(!svg||$('sumView').hidden)return;const u=S.unit;
+  const data=ordered().map(l=>({l,A:analyze(l)})).filter(r=>r.A.prs.length).map(r=>({n:r.l.name,c:cat(r.l),v:r.A.cur,id:r.l.id})).sort((a,b)=>b.v-a.v);
+  $('cmpCard').hidden=!data.length;if(!data.length)return;
+  const box=svg.parentElement.clientWidth,narrow=box<640,band0=narrow?64:0,W=Math.max(box,data.length*band0),H=svg.clientHeight||300;
+  svg.style.width=W+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const P={l:40,r:12,t:26,b:narrow?52:46},pw=W-P.l-P.r,ph=H-P.t-P.b,max=Math.max(...data.map(d=>d.v));
+  const st=[5,10,20,25,50,100].find(s=>max/s<=6)||200,top=Math.ceil(max*1.08/st)*st,Y=v=>P.t+ph*(1-v/top),bw=pw/data.length,w=Math.min(54,bw*.62);
+  let g='<defs><linearGradient id="cmpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f5cff"/><stop offset=".5" stop-color="#4d3df0"/><stop offset="1" stop-color="#2433a8"/></linearGradient></defs>';
+  for(let v=0;v<=top+1e-9;v+=st)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v?'stroke-dasharray="2 4"':''}/><text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
+  const lines=(n,cw)=>{const ws=n.split(' '),out=[];let cur='';for(const x of ws){if(cur&&(cur+' '+x).length*6.4>cw){out.push(cur);cur=x}else cur=cur?cur+' '+x:x}out.push(cur);return out.slice(0,3)};
+  data.forEach((d,i)=>{const cx=P.l+bw*(i+.5),y=Y(d.v),h=P.t+ph-y;
+    g+=`<g class="bar" data-i="${i}"><rect x="${P.l+bw*i}" y="${P.t}" width="${bw}" height="${ph+P.b}" fill="transparent"/><path d="M${cx-w/2},${P.t+ph}V${y+8}q0,-8 8,-8h${w-16}q8,0 8,8V${P.t+ph}Z" fill="url(#cmpg)"/>`+
+      `<text x="${cx}" y="${y-7}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${n1(d.v)}</text>`+
+      lines(d.n,bw-6).map((t,j)=>`<text x="${cx}" y="${P.t+ph+16+j*13}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(t)}</text>`).join('')+'</g>'});
+  g+=`<g class="gl" id="cmpGl" style="opacity:0"><line x1="${P.l}" x2="${W-P.r}" y1="0" y2="0" stroke="#8f5cff" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="${P.l-38}" y="-10" width="36" height="20" rx="10" fill="#4d3df0"/><text id="cmpGv" x="${P.l-20}" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#fff"></text></g>`;
+  svg.innerHTML=g;const gl=$('cmpGl'),bars=[...svg.querySelectorAll('.bar')];
+  const show=i=>{const d=data[i],y=Y(d.v);svg.classList.add('hov');bars.forEach((b,j)=>b.classList.toggle('on',j===i));
+    gl.style.opacity=1;gl.style.transform=`translateY(${y}px)`;$('cmpGv').textContent=n1(d.v);
+    const top3=data[0];tip.innerHTML=`${esc(d.n)}<b>${n1(d.v)} ${u}</b>${esc(d.c)}${i?` · ${Math.round(d.v/top3.v*100)}% of ${esc(top3.n)}`:' · your heaviest'}`;
+    tip.hidden=false;tip.style.left=Math.min(Math.max(P.l+bw*(i+.5)-svg.parentElement.scrollLeft,70),box-70)+'px';tip.style.top=Math.max(y-26,70)+'px'};
+  const hide=()=>{svg.classList.remove('hov');bars.forEach(b=>b.classList.remove('on'));gl.style.opacity=0;tip.hidden=true};
+  svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-P.l)/bw);if(i>=0&&i<data.length)show(i);else hide()};
+  svg.onpointerleave=e=>{if(e.pointerType!=='touch')hide()};
 }
 function greet(){const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
   const due=S.lifts.filter(l=>{const A=analyze(l);return A.proj&&A.proj.length&&(pd(A.proj[0].d)-TODAY)/DAY<=7}).length;
@@ -504,6 +541,7 @@ function draw(){
   svg.innerHTML=g;
 }
 {const st=$('sumB').closest('table');new ResizeObserver(()=>st.style.setProperty('--tw',st.offsetWidth+'px')).observe(st)}
+new ResizeObserver(()=>drawCmp()).observe($('cmpCard'));
 const ro=new ResizeObserver(draw);ro.observe($('fig'));
 
 function save(){
